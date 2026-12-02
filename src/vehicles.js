@@ -1,0 +1,394 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { carspecs } from "./circuits.js";
+import { panelSpecs } from "./panels.js";
+import { skinWeights } from "./softbody.js";
+
+const styles = {
+  TeamPaint: "#ffffff",
+  Accent: "#fff3ca",
+  Carbon: "#21262a",
+  Rubber: "#282b2e",
+  Glass: "#284352",
+  Steel: "#7c8687",
+  Bright: "#f4eedb",
+  Brake: "#be2423",
+  Rim: "#242930",
+  Amber: "#daab50",
+};
+const finish = new T.MeshStandardMaterial({
+  vertexColors: true,
+  metalness: 0.37,
+  roughness: 0.32,
+  side: T.DoubleSide,
+});
+const loader = new GLTFLoader();
+async function loadBody(spec) {
+  const { scene } = await loader.loadAsync("/cars/" + spec.key + ".glb");
+  scene.updateMatrixWorld(true);
+  const buckets = new Map();
+  scene.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const wheel = obj.userData.wheel;
+    const key = Number.isInteger(wheel)
+      ? (obj.userData.tire ? "tire" : "wheel") + wheel
+      : obj.userData.chassis
+        ? "chassis"
+        : obj.userData.panel || "body";
+    if (!buckets.has(key))
+      buckets.set(key, { pieces: [], paint: [], accent: [], count: 0 });
+    const group = buckets.get(key),
+      g = obj.geometry.index
+        ? obj.geometry.toNonIndexed()
+        : obj.geometry.clone();
+    g.applyMatrix4(obj.matrixWorld);
+    for (const attr of Object.keys(g.attributes))
+      if (!["position", "normal"].includes(attr)) g.deleteAttribute(attr);
+    const count = g.attributes.position.count,
+      name = obj.material.name.split(".")[0];
+    const rgb = new T.Color(styles[name] || "#555555"),
+      colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) rgb.toArray(colors, i * 3);
+    g.setAttribute("color", new T.BufferAttribute(colors, 3));
+    if (name === "TeamPaint") group.paint.push([group.count, count]);
+    if (name === "Accent") group.accent.push([group.count, count]);
+    group.count += count;
+    group.pieces.push(g);
+  });
+  const parts = new Map();
+  for (const [key, b] of buckets) {
+    const g = mergeGeometries(b.pieces);
+    b.pieces.forEach((p) => p.dispose());
+    const wheel = key.startsWith("wheel"),
+      tire = key.startsWith("tire"),
+      index = wheel || tire ? Number(key.at(-1)) : 0;
+    const center = panelSpecs[key]?.center || [0, 0, 0];
+    const deformable = !wheel && !tire;
+    const pos = g.attributes.position,
+      weights = new Float32Array(deformable ? pos.count * 8 : 0),
+      nodes = new Uint8Array(weights.length);
+    if (deformable)
+      for (let i = 0; i < pos.count; i++)
+        skinWeights(pos.getX(i), pos.getY(i), pos.getZ(i)).forEach(
+          ([id, w], j) => {
+            nodes[i * 8 + j] = id;
+            weights[i * 8 + j] = w;
+          },
+        );
+    g.translate(-center[0], -center[1], -center[2]);
+    parts.set(key, {
+      g,
+      wheel,
+      tire,
+      index,
+      center,
+      weights,
+      nodes,
+      paint: b.paint,
+      accent: b.accent,
+    });
+  }
+  return parts;
+}
+export const loadBodies = () => Promise.all(carspecs.map(loadBody));
+
+function markings(spec, number, accent) {
+  const cv = document.createElement("canvas");
+  cv.width = 1024;
+  cv.height = 512;
+  const ctx = cv.getContext("2d");
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.save();
+  ctx.transform(1, 0, -0.15, 1, 22, 0);
+  ctx.font = 'italic 900 209px "Barlow Condensed",Impact,sans-serif';
+  ctx.lineWidth = 18;
+  ctx.strokeStyle = "#1a2123";
+  ctx.strokeText(number, 270, 119);
+  ctx.fillStyle = "#fffae9";
+  ctx.fillText(number, 270, 119);
+  ctx.restore();
+  ctx.fillStyle = accent;
+  ctx.fillRect(594, 63, 47, 13);
+  ctx.fillRect(580, 85, 47, 13);
+  ctx.fillStyle = "#fcf7e5";
+  ctx.font = 'italic 800 72px "Barlow Condensed",Impact,sans-serif';
+  ctx.fillText(spec.make.toUpperCase(), 792, 92);
+  ctx.font = '600 25px "IBM Plex Mono",monospace';
+  ctx.fillText("MOTORSPORT", 797, 149);
+  ctx.font = 'italic 800 94px "Barlow Condensed",Impact,sans-serif';
+  ctx.fillText(spec.make.toUpperCase(), 512, 336);
+  ctx.font = '600 31px "IBM Plex Mono",monospace';
+  ctx.fillText("C O M P E T I T I O N", 512, 402);
+  const tex = new T.CanvasTexture(cv);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const verts = [],
+    uvs = [];
+  function quad(points, uv) {
+    const [l, b, r, t] = uv,
+      coords = [
+        [l, b],
+        [r, b],
+        [r, t],
+        [l, t],
+      ];
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      verts.push(...points[i]);
+      uvs.push(...coords[i]);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 1.04,
+      start = side * 0.76,
+      end = -side * 0.74;
+    quad(
+      [
+        [x, 0.28, start],
+        [x, 0.28, end],
+        [x, 0.77, end],
+        [x, 0.77, start],
+      ],
+      [0, 0.54, 1, 1],
+    );
+  }
+  const roof = spec.roof + 0.011,
+    z = spec.roofZ;
+  quad(
+    [
+      [0.58, roof, z - 0.34],
+      [-0.58, roof, z - 0.34],
+      [-0.58, roof, z + 0.34],
+      [0.58, roof, z + 0.34],
+    ],
+    [0.07, 0.55, 0.44, 1],
+  );
+  const hh = spec.key === "hauler" ? 1.07 : spec.key === "vector" ? 0.98 : 0.92;
+  quad(
+    [
+      [-0.57, hh - 0.019, 1.86],
+      [0.57, hh - 0.019, 1.86],
+      [0.57, hh + 0.02, 1.07],
+      [-0.57, hh + 0.02, 1.07],
+    ],
+    [0.18, 0.1, 0.82, 0.49],
+  );
+  const tail = spec.key === "hauler" ? -2.5 : -2.38;
+  const deck =
+    spec.key === "hauler" ? 0.99 : spec.key === "vector" ? 0.9 : 0.84;
+  quad(
+    [
+      [0.42, deck - 0.269, tail],
+      [-0.42, deck - 0.269, tail],
+      [-0.42, deck - 0.105, tail],
+      [0.42, deck - 0.105, tail],
+    ],
+    [0.24, 0.25, 0.76, 0.46],
+  );
+  quad(
+    [
+      [-0.55, 0.34, tail],
+      [-0.92, 0.34, tail],
+      [-0.92, 0.55, tail],
+      [-0.55, 0.55, tail],
+    ],
+    [0.07, 0.56, 0.44, 0.96],
+  );
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+  g.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+  const mat = new T.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    alphaTest: 0.14,
+    side: T.DoubleSide,
+    depthWrite: false,
+  });
+  // Keep each decal on its own parent when a door or bumper tears away.
+  const pieces = new Map();
+  for (const [key, first, count] of [
+    ["doorR", 0, 6],
+    ["doorL", 6, 6],
+    ["body", 12, 6],
+    ["hood", 18, 6],
+    ["tail", 24, 12],
+  ]) {
+    const center = panelSpecs[key]?.center || [0, 0, 0],
+      geometry = new T.BufferGeometry();
+    for (const attr of ["position", "uv"]) {
+      const a = g.attributes[attr];
+      geometry.setAttribute(
+        attr,
+        new T.BufferAttribute(
+          a.array.slice(first * a.itemSize, (first + count) * a.itemSize),
+          a.itemSize,
+        ),
+      );
+    }
+    geometry.translate(-center[0], -center[1], -center[2]);
+    pieces.set(key, new T.Mesh(geometry, mat));
+  }
+  g.dispose();
+  return { pieces, mat };
+}
+export function makeVehicle(library, spec, color, number, accent) {
+  const root = new T.Group(),
+    wheels = [],
+    panels = new Map(),
+    surfaces = [];
+  const decals = markings(spec, number, accent);
+  for (const [key, part] of library[carspecs.indexOf(spec)]) {
+    const pivot = new T.Group();
+    pivot.name = key;
+    pivot.position.fromArray(part.center);
+    root.add(pivot);
+    if (part.wheel || part.tire) {
+      pivot.add(new T.Mesh(part.g, finish));
+      if (part.wheel) wheels[part.index] = pivot;
+      panels.set(key, pivot);
+      continue;
+    }
+    const g = part.g.clone(),
+      colors = g.attributes.color;
+    for (const [ranges, hex] of [
+      [part.paint, color],
+      [part.accent, accent],
+    ]) {
+      const tint = new T.Color(hex);
+      for (const [start, n] of ranges)
+        for (let i = start; i < start + n; i++)
+          colors.setXYZ(i, tint.r, tint.g, tint.b);
+    }
+    const mesh = new T.Mesh(g, finish);
+    pivot.add(mesh);
+    const scuff = new Uint8Array(colors.count);
+    for (const [start, n] of [...part.paint, ...part.accent])
+      scuff.fill(1, start, start + n);
+    surfaces.push({
+      key,
+      g,
+      scuff,
+      base: part.g.attributes.position.array,
+      weights: part.weights,
+      nodes: part.nodes,
+      paint: colors.array.slice(),
+    });
+    if (key !== "body" && key !== "chassis") panels.set(key, pivot);
+    const decal = decals.pieces.get(key);
+    if (decal) {
+      pivot.add(decal);
+      const pos = decal.geometry.attributes.position,
+        weights = new Float32Array(pos.count * 8),
+        nodes = new Uint8Array(weights.length);
+      for (let i = 0; i < pos.count; i++)
+        skinWeights(
+          pos.getX(i) + part.center[0],
+          pos.getY(i) + part.center[1],
+          pos.getZ(i) + part.center[2],
+        ).forEach(([n, w], j) => {
+          nodes[i * 8 + j] = n;
+          weights[i * 8 + j] = w;
+        });
+      surfaces.push({
+        key,
+        g: decal.geometry,
+        base: pos.array.slice(),
+        weights,
+        nodes,
+      });
+    }
+  }
+  root.userData.wheels = wheels;
+  root.userData.panels = panels;
+  wheels.forEach((wheel, i) => {
+    const tire = panels.get("tire" + i);
+    wheel.add(tire);
+    tire.position.set(0, 0, 0);
+  });
+  let frameRevision = 0;
+  let revision = 0,
+    peak = 0;
+  root.userData.measureDent = () => peak;
+  root.userData.updateWheels = (spin, angle, car) => {
+    wheels.forEach((wheel, i) => {
+      if (wheel.parent !== root) return;
+      const t = car.tires[i],
+        key = "wheel" + i;
+      const bend = Math.min(0.2, (car.panelLoad[key] || 0) * 0.24);
+      wheel.position.fromArray(panelSpecs[key].center);
+      wheel.position.x += t.mount[0];
+      wheel.position.z += t.mount[2];
+      wheel.rotation.set(
+        spin,
+        (i >= 2 ? angle : 0) + Math.sin(spin) * bend,
+        (i % 2 ? 1 : -1) * bend,
+        "YZX",
+      );
+      const tire = panels.get("tire" + i);
+      if (tire.parent === wheel) {
+        const radius = 0.7 + 0.3 * t.pressure;
+        tire.scale.set(1 + 0.1 * (1 - t.pressure), radius, radius);
+      }
+    });
+  };
+  root.userData.updateDamage = (cage, releasedOffsets) => {
+    if (revision === cage.revision) return;
+    revision = cage.revision;
+    peak = 0;
+    for (const surface of surfaces) {
+      const { key, g, base, weights, nodes, paint } = surface;
+      if (key === "chassis" && frameRevision === cage.frameRevision) continue;
+      const displacement =
+        key === "chassis"
+          ? cage.frameOffset
+          : (releasedOffsets?.get(key) ?? cage.offset);
+      if (panels.has(key) && panels.get(key).parent !== root) continue;
+      const pos = g.attributes.position.array,
+        colors = g.attributes.color?.array;
+      for (let i = 0; i < pos.length / 3; i++) {
+        let x = 0,
+          y = 0,
+          z = 0;
+        for (let j = i * 8; j < i * 8 + 8; j++) {
+          const n = nodes[j],
+            w = weights[j];
+          x += w * displacement[n];
+          y += w * displacement[n + 1];
+          z += w * displacement[n + 2];
+        }
+        const k = i * 3;
+        pos[k] = base[k] + x;
+        pos[k + 1] = base[k + 1] + y;
+        pos[k + 2] = base[k + 2] + z;
+        const dent = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+        peak = Math.max(peak, dent);
+        if (paint && surface.scuff[i]) {
+          // Bare metal catches light on local creases and rubbed edges.
+          const band =
+            0.5 + 0.5 * Math.sin(84 * base[k + 1] + 15 * base[k + 2]);
+          const wear = Math.min(
+            0.76,
+            Math.max(0, dent - 0.045) * (1.1 + band * 1.9),
+          );
+          for (let axis = 0; axis < 3; axis++)
+            colors[k + axis] =
+              paint[k + axis] * (1 - wear) + (0.24 + 0.17 * band) * wear;
+        }
+      }
+      g.attributes.position.needsUpdate = true;
+      if (paint) {
+        g.attributes.color.needsUpdate = true;
+        g.computeVertexNormals();
+      }
+    }
+    frameRevision = cage.frameRevision;
+  };
+  root.userData.dispose = () => {
+    for (const { g } of surfaces) g.dispose();
+    for (const panel of panels.values()) panel.removeFromParent();
+    decals.mat.map.dispose();
+    decals.mat.dispose();
+  };
+  return root;
+}

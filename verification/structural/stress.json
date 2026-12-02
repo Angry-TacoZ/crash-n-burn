@@ -1,0 +1,37 @@
+{
+  "rub": {
+    "shell": 0.261002779006958,
+    "frame": 0
+  },
+  "heavy": {
+    "shell": 1.309759497642517,
+    "frame": 0.20393410325050354
+  },
+  "repeated": {
+    "shell": 1.3799999952316284,
+    "frame": 0.027904177084565163
+  },
+  "hits": 8,
+  "tread": {
+    "rolling": 0.05454545454545765,
+    "sliding": 0.2072727272727228
+  },
+  "cut": {
+    "leak": 0.22,
+    "trials": 1,
+    "kicked": true,
+    "pressure": 0
+  },
+  "escaped": {
+    "leak": 0,
+    "trials": 1,
+    "kicked": true,
+    "pressure": 1
+  },
+  "rubber": {
+    "leak": 0,
+    "trials": 0,
+    "kicked": true,
+    "pressure": 1
+  }
+}

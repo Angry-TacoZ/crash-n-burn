@@ -1,0 +1,25 @@
+Original prompt: Set up Git and create a working, polished Three.js and Blender racing demo for a wired Xbox controller. Include soft-body physics and damage inspired by BeamNG and Wreckfest 2, a Road America-inspired road course, a Bristol-inspired banked oval, three fictional versions of real cars, a 43-car race with AI, and NASCAR-like rules. Ask about remaining decisions.
+
+James selected simcade handling, Rapier rigid-body contacts with a custom soft-body layer, a muscle coupe / sport sedan / racing pickup lineup, and short feature races with rolling starts and incident cautions.
+
+The starting repository had no files, commits or remote. Windows enumerated a connected Xbox Controller and XINPUT HID. Blender 5.2.3 is installed locally.
+
+Built the editable Blender library and three GLBs, connected all 43 Rapier chassis and spring cages to the renderer, and implemented both short features, the garage, audio, controls and HUD. The initial fixed-lane and passing-driver simulation completed both venues.
+
+Visual playtests exposed a mirrored hood logo, an obscured chase view during contact and an infield plane intersecting the low side of the banking. Corrected the UVs, chase-camera visibility and infield elevation. A stopped-car test initially passed only 27 of 42 opponents in 30 seconds. Added closing-speed braking and checked adjacent passing lanes. After retuning wall clearance, all 42 opponents passed the stopped driver in the same scenario.
+
+The browser check drove both courses through the finish screen using synthetic analog input. The Windows controller was enumerated. Hands-on trigger, steering feel and vibration require a driver report. See verification for evidence and reproduction.
+
+December 1. The Windows launcher now reopens the live garage when the server is already running. Verified the original duplicate-server failure, fixed repeat launches and exercised a fresh dependency installation with the normal port occupied. The production bundle hash, simulation classifications and browser test results were rechecked.
+
+December 1, after the controller playtest. Integrated the supplied Bristol GLB with measured driving sections, timing stripe and pit walls. The three cars now apply tire forces at their axles, have independently spinning and steering wheels, dent under contact and shed identifiable components. Right-stick click holds rear view. Isolated impacts stayed green and an obstructed racing lane triggered a restart. Both browser races and all eight field trials completed. See verification/playtest/results.md for revision, limitations and evidence.
+
+December 1, second controller playtest. Reproduced unassisted spins during coasting and trail braking. Rebalanced axle grip, checked clean entry and impact-induced rotation, replaced immediate caution regrouping with live race-back scoring, and added separate garage and track lighting with cast shadows. Both browser races, every AI field and the near/far stripe fixtures passed. See verification/turn-in/results.md for matched screenshots, measurements and reproduction.
+
+December 1, pack and bodywork playtest. All 43 cars spawned with nine attached part groups and four wheels. Contact damage now uses the approaching speed at the collision point. The 3.5 m/s wall fixture increased peak mesh displacement from 5.9 to 16.0 cm with zero parts lost. The Bristol bank check sampled rendered vertices in four chassis orientations. All cleared the concrete after aligning the chassis to the local surface. Both browser races finished on a synthetic controller. Run tools/banked-body-check.mjs against the dev server to repeat the clearance comparison.
+
+Added a rigid Blender chassis mesh to each race model. A matched 18 m/s rear impact tore off the tail and exposed the rear differential, axle and wheel mounts. The browser check found the chassis and four attached wheels on all 43 starting cars. See output/frame-after for the cutaway and impact capture.
+
+December 1, structural damage and tire pass. Split tires from rims in the Blender exports. Added frame yield and local mount fatigue, per-corner wear and pressure, debris cuts, grip-aware AI pace, and tire smoke. The race HUD reports the limiting tire. Run tools/stress-check.mjs and tools/stress-view.mjs for the isolated and browser cases.
+
+December 2, solid debris. Detached parts now use Rapier contacts against the road, walls, other debris, car bodies and tires. A 30 m/s banked hit and a 72 m/s road-course hit displaced a centered wheel without sampled chassis overlap. The hood remained visible through 25 seconds of green and the yellow race back. Regrouping removed both its rendered mesh and its physics body. See tools/debris-check.mjs and tools/race-back-check.mjs.

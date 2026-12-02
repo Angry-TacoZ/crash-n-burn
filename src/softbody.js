@@ -1,0 +1,152 @@
+// A damped, braced cage in chassis space. Anchors and beam lengths yield locally on impact.
+// The shell and stronger frame share a lattice, but yield independently.
+import { clamp } from "./circuits.js";
+
+const nx = 3,
+  ny = 2,
+  nz = 5,
+  count = nx * ny * nz;
+const id = (x, y, z) => x + nx * (y + ny * z);
+const base = new Float32Array(count * 3),
+  beams = [];
+for (let z = 0; z < nz; z++)
+  for (let y = 0; y < ny; y++)
+    for (let x = 0; x < nx; x++) {
+      const i = id(x, y, z);
+      base.set([(x - 1) * 1.06, 0.14 + y * 1.49, (z - 2) * 1.21], i * 3);
+      for (let dz = -1; dz <= 0; dz++)
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const a = x + dx,
+              b = y + dy,
+              c = z + dz;
+            if (a < 0 || a >= nx || b < 0 || b >= ny || c < 0) continue;
+            const j = id(a, b, c);
+            if (j < i) beams.push([j * 3, i * 3]);
+          }
+    }
+function length(p, a, b) {
+  return Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
+}
+export class Cage {
+  constructor() {
+    this.points = base.slice();
+    this.rest = base.slice();
+    this.velocity = new Float32Array(base.length);
+    this.forces = new Float32Array(base.length);
+    this.offset = new Float32Array(base.length);
+    this.frameOffset = new Float32Array(base.length);
+    this.frameFatigue = new Float32Array(count);
+    this.frameRevision = 0;
+    this.lengths = Float32Array.from(beams, ([a, b]) => length(base, a, b));
+    this.damage = 0;
+    this.awake = 0;
+    this.revision = 0;
+  }
+  hit(x, y, z, dx, dz, speed, shellYield = 1.5) {
+    // Sheet metal yields early; deeper intrusion meets the reinforced chassis.
+    const yieldSpeed = Math.max(0, speed - shellYield);
+    if (!yieldSpeed) return;
+    const crush = Math.min(
+      1.38,
+      0.11 * Math.min(6, yieldSpeed) + 0.054 * Math.max(0, yieldSpeed - 6),
+    );
+    let frameBent = false;
+    for (let i = 0; i < base.length; i += 3) {
+      const dist =
+        (base[i] - x) ** 2 +
+        ((base[i + 1] - y) * 0.53) ** 2 +
+        (base[i + 2] - z) ** 2;
+      const weight = Math.exp(-dist / 1.55);
+      const localLoad = speed * Math.sqrt(weight);
+      const node = i / 3;
+      // Repeated overloads weaken only the nearby rails. Small taps stay elastic.
+      const resistance = 14 - 5 * this.frameFatigue[node];
+      const bend = Math.max(0, localLoad - resistance) * 0.018;
+      this.frameFatigue[node] = Math.min(
+        1,
+        this.frameFatigue[node] + Math.max(0, localLoad - 8) ** 2 / 600,
+      );
+      if (bend > 0) {
+        this.frameOffset[i] = clamp(
+          this.frameOffset[i] + dx * bend,
+          -0.55,
+          0.55,
+        );
+        this.frameOffset[i + 2] = clamp(
+          this.frameOffset[i + 2] + dz * bend,
+          -0.55,
+          0.55,
+        );
+        frameBent = true;
+      }
+      const buckle =
+        (base[i + 1] > 0.8 ? 0.42 : -0.08) * Math.min(1, crush) +
+        0.1 * Math.sin(base[i + 2] * 4.1 + base[i] * 1.5);
+      for (const [k, dir] of [
+        [0, dx],
+        [1, buckle],
+        [2, dz],
+      ]) {
+        const indent = dir * crush * weight;
+        this.rest[i + k] =
+          base[i + k] +
+          clamp(this.rest[i + k] - base[i + k] + indent, -1.38, 1.38);
+        this.velocity[i + k] += indent * 16;
+      }
+    }
+    if (frameBent) this.frameRevision++;
+    beams.forEach(([a, b], i) => {
+      this.lengths[i] = length(this.rest, a, b);
+    });
+    // Cosmetic yielding starts before the hit costs the car performance.
+    const structuralCrush = clamp((speed - 2.2) * 0.067, 0, 1.38);
+    this.damage = clamp(this.damage + structuralCrush * 0.26, 0, 1);
+    this.awake = 1.15;
+  }
+  step(dt) {
+    if (this.awake <= 0) return;
+    this.awake -= dt;
+    const p = this.points,
+      r = this.rest,
+      v = this.velocity,
+      f = this.forces;
+    for (let i = 0; i < p.length; i++) f[i] = (r[i] - p[i]) * 150 - v[i] * 16;
+    for (let j = 0; j < beams.length; j++) {
+      const [a, b] = beams[j],
+        len = length(p, a, b);
+      const force = ((len - this.lengths[j]) * 105) / Math.max(0.01, len);
+      for (let k = 0; k < 3; k++) {
+        const delta = (p[b + k] - p[a + k]) * force;
+        f[a + k] += delta;
+        f[b + k] -= delta;
+      }
+    }
+    for (let i = 0; i < p.length; i++) {
+      v[i] += f[i] * dt;
+      p[i] += v[i] * dt;
+      if (this.awake <= 0) p[i] = r[i];
+      this.offset[i] = p[i] - base[i];
+    }
+    this.revision++;
+  }
+}
+export function skinWeights(x, y, z) {
+  const gx = clamp(x / 1.06 + 1, 0, 2),
+    gy = clamp((y - 0.14) / 1.49, 0, 1),
+    gz = clamp(z / 1.21 + 2, 0, 4);
+  const ix = Math.min(1, Math.floor(gx)),
+    iz = Math.min(3, Math.floor(gz)),
+    out = [];
+  for (let k = 0; k < 2; k++)
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 2; i++) {
+        out.push([
+          3 * id(ix + i, j, iz + k),
+          (i ? gx - ix : 1 - gx + ix) *
+            (j ? gy : 1 - gy) *
+            (k ? gz - iz : 1 - gz + iz),
+        ]);
+      }
+  return out;
+}

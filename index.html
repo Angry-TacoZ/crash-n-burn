@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151b1c" />
+    <title>Crash ’n Burn · Race garage</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23161b1c'/%3E%3Cpath d='M8 47 29 17h9L17 47zm15 0 21-30h12L35 47z' fill='%23ff643c'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>CRASH
+        <em>’N</em> BURN
+      </div>
+      <div class="top-tools">
+        <span id="pad-status"><i></i><span>Keyboard ready</span></span
+        ><button
+          id="sound"
+          aria-label="Mute audio"
+          title="Toggle sound"
+        ></button
+        ><button id="help" title="Controls" aria-label="Show controls">
+          ?
+        </button>
+      </div>
+    </header>
+    <main id="garage">
+      <div class="section-heading">
+        <h1>Race garage<span>.</span></h1>
+        <span class="line"></span><span class="mono">SHORT FEATURE</span>
+      </div>
+      <div class="layout">
+        <section class="showroom">
+          <div class="stage" id="stage">
+            <canvas id="game" aria-label="3D vehicle and race view"></canvas>
+            <div class="vehicle-title">
+              <div class="eyebrow">
+                <span class="dash"></span><span id="make"></span>
+              </div>
+              <h2 id="model"></h2>
+            </div>
+            <div class="stage-number" id="stage-number"></div>
+            <div id="loading">Preparing the garage…</div>
+            <div class="stage-foot">
+              <span id="car-class"></span><span>↔ &nbsp; DRAG TO ROTATE</span>
+            </div>
+          </div>
+          <div class="garage-bottom">
+            <div class="group-label">YOUR VEHICLE</div>
+            <div id="models" class="model-options"></div>
+          </div>
+        </section>
+        <aside class="setup">
+          <h2>Race setup</h2>
+          <div class="divider"></div>
+          <div class="group-label">SELECT CIRCUIT</div>
+          <div id="tracks"></div>
+          <dl class="specs">
+            <div>
+              <dt>Race distance</dt>
+              <dd id="distance"></dd>
+            </div>
+            <div>
+              <dt>Starting grid</dt>
+              <dd>43 cars</dd>
+            </div>
+            <div>
+              <dt>Start type</dt>
+              <dd>Double-file rolling</dd>
+            </div>
+          </dl>
+          <button id="start" class="primary" disabled>
+            <span>Start race</span><span class="arrow">↗</span>
+          </button>
+        </aside>
+      </div>
+      <footer>
+        <span
+          ><b>RT</b> Throttle &nbsp; <b>LT</b> Brake &nbsp;
+          <b>LS</b> Steer</span
+        ><button id="controls-link">View controls <span>↗</span></button>
+      </footer>
+    </main>
+    <section id="race-view" hidden>
+      <div id="drive-view"></div>
+      <div id="hud">
+        <div class="timing">
+          <div class="race-track" id="race-name"></div>
+          <div class="timing-top">
+            <div><small>POSITION</small><strong id="position"></strong></div>
+            <div><small>LAP</small><strong id="lap"></strong></div>
+          </div>
+          <div id="neighbors"></div>
+        </div>
+        <div id="flag"></div>
+        <button id="pause" title="Pause race" aria-label="Pause race">Ⅱ</button>
+        <div class="mapbox" id="race-map"></div>
+        <div class="instruments">
+          <div class="speed">
+            <span id="speed"></span><small>MPH</small><b id="gear"></b>
+          </div>
+          <div class="rpm"><i></i></div>
+          <div class="condition"><span>BODY</span><b id="health"></b></div>
+          <div class="condition"><span>TIRES</span><b id="tire-status"></b></div>
+        </div>
+      </div>
+    </section>
+    <div id="overlay" class="overlay" hidden>
+      <div
+        class="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialog-title"
+      >
+        <div class="eyebrow">
+          <span class="dash"></span><span id="dialog-kicker">DRIVER MENU</span>
+        </div>
+        <h2 id="dialog-title"></h2>
+        <div id="dialog-body"></div>
+        <div id="dialog-actions"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
