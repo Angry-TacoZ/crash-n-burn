@@ -2,7 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export async function loadBristol() {
-  const { scene } = await new GLTFLoader().loadAsync("/tracks/bristol.glb");
+  const { scene } = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + "tracks/bristol.glb");
   scene.traverse((obj) => {
     if (/^AC_TIME/.test(obj.name) || obj.name === "groove_main")
       obj.visible = false;

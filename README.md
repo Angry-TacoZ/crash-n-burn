@@ -4,6 +4,10 @@ A local, single-player stock-car racing game for Windows. Pick one of three Blen
 
 ## Play
 
+[Play Crash ’n Burn on GitHub Pages](https://angry-tacoz.github.io/crash-n-burn/).
+
+The Bristol track model is adapted for race rendering, surface sampling and barriers. [Bristol-motorspeedway by Dakta.Grower.Nzl](https://sketchfab.com/3d-models/bristol-motorspeedway-13bfbf38facb4a37a2fdac3fb95df950) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 Double-click **Play Crash n Burn.cmd**. Leave its server console open while playing. A second launch reopens the running garage in your browser. The launcher installs dependencies on first use if necessary. Node.js 24 LTS with npm and a WebGL 2 browser such as Edge or Chrome are required.
 
 With the garage focused, press a button on the Xbox controller so the browser can detect it. Use the D-pad to choose a car and circuit, then press **A**. The game drives the pack during the rolling start. Take control at green.

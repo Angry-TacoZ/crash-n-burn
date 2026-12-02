@@ -25,7 +25,7 @@ const finish = new T.MeshStandardMaterial({
 });
 const loader = new GLTFLoader();
 async function loadBody(spec) {
-  const { scene } = await loader.loadAsync("/cars/" + spec.key + ".glb");
+  const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + "cars/" + spec.key + ".glb");
   scene.updateMatrixWorld(true);
   const buckets = new Map();
   scene.traverse((obj) => {
