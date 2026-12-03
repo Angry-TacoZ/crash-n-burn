@@ -28,7 +28,7 @@ function vehicleShadows(model) {
   });
 }
 export class View {
-  constructor(canvas, library, bristolVenue) {
+  constructor(canvas, library, bristolVenue = null) {
     this.canvas = canvas;
     this.library = library;
     this.bristolVenue = bristolVenue;

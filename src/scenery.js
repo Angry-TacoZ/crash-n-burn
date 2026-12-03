@@ -1,8 +1,53 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-export async function loadBristol() {
-  const { scene } = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + "tracks/bristol.glb");
+export async function loadBristol(onProgress, signal) {
+  const base = import.meta.env.BASE_URL;
+  const response = await fetch(
+    base + "tracks/bristol.glb",
+    signal ? { signal } : undefined,
+  );
+  if (!response.ok) {
+    throw new Error(`Bristol track download failed (HTTP ${response.status})`);
+  }
+  const total = response.headers.get("content-encoding")
+    ? 0
+    : Number(response.headers.get("content-length")) || 0;
+  let buffer;
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    onProgress?.({ phase: "download", loaded: 0, total });
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      loaded += value.byteLength;
+      onProgress?.({ phase: "download", loaded, total });
+    }
+    const merged = new Uint8Array(loaded);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    buffer = merged.buffer;
+  } else {
+    onProgress?.({ phase: "download", loaded: 0, total });
+    buffer = await response.arrayBuffer();
+    onProgress?.({
+      phase: "download",
+      loaded: buffer.byteLength,
+      total: total || buffer.byteLength,
+    });
+  }
+  onProgress?.({
+    phase: "parse",
+    loaded: buffer.byteLength,
+    total: total || buffer.byteLength,
+  });
+  const { scene } = await new GLTFLoader().parseAsync(buffer, base + "tracks/");
   scene.traverse((obj) => {
     if (/^AC_TIME/.test(obj.name) || obj.name === "groove_main")
       obj.visible = false;

@@ -128,6 +128,9 @@ try {
   await page.locator('[data-track="0"]').click();
   await page.locator('[data-car="0"]').click();
   await page.locator("#start").click();
+  await page.waitForFunction(
+    () => JSON.parse(window.render_game_to_text()).mode === "race",
+  );
   await shot("oval-grid");
   await advance(3200);
   // The player starts in the inside lane. The left wall is clear of the outside row.

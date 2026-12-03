@@ -138,13 +138,98 @@ $("#sound").onclick = () => {
   audio.muted = !audio.muted;
   drawSound();
 };
-function start() {
-  if (!view) return;
+let bristolAbort = null;
+const formatMb = (bytes) => (bytes / (1024 * 1024)).toFixed(1) + " MB";
+
+async function ensureBristol() {
+  if (view.bristolVenue) return true;
+  if (bristolAbort) return false;
+  const controller = (bristolAbort = new AbortController());
+  $("#start").disabled = true;
+  openModal(
+    "loading",
+    "Loading Bristol",
+    '<p id="track-load-status">Downloading Bristol Motor Speedway…</p>' +
+      '<div id="track-progress" class="progress-bar" role="progressbar" aria-label="Bristol track download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+      '<div id="track-progress-fill" class="progress-fill"></div>' +
+      "</div>" +
+      '<div class="progress-meta"><span id="track-progress-bytes">Connecting…</span><strong id="track-progress-pct">0%</strong></div>',
+    [["Cancel", () => controller.abort()]],
+  );
+  const statusEl = $("#track-load-status"),
+    barEl = $("#track-progress"),
+    fillEl = $("#track-progress-fill"),
+    bytesEl = $("#track-progress-bytes"),
+    pctEl = $("#track-progress-pct");
+  try {
+    const bristolVenue = await loadBristol(({ phase, loaded, total }) => {
+      if (bristolAbort !== controller || controller.signal.aborted) return;
+      if (phase === "download") {
+        if (total > 0) {
+          const pct = clamp((loaded / total) * 100, 0, 100);
+          barEl.classList.remove("indeterminate");
+          barEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+          fillEl.style.width = pct.toFixed(1) + "%";
+          bytesEl.textContent = formatMb(loaded) + " / " + formatMb(total);
+          pctEl.textContent = Math.round(pct) + "%";
+        } else {
+          barEl.classList.add("indeterminate");
+          barEl.removeAttribute("aria-valuenow");
+          fillEl.style.width = "";
+          bytesEl.textContent =
+            loaded > 0 ? formatMb(loaded) + " downloaded" : "Connecting…";
+          pctEl.textContent = "…";
+        }
+      } else if (phase === "parse") {
+        statusEl.textContent = "Preparing Bristol stadium…";
+        barEl.classList.remove("indeterminate");
+        barEl.setAttribute("aria-valuenow", "100");
+        fillEl.style.width = "100%";
+        bytesEl.textContent = formatMb(loaded) + " downloaded · Building scene";
+        pctEl.textContent = "100%";
+      }
+    }, controller.signal);
+    view.bristolVenue = bristolVenue;
+    bristolAbort = null;
+    $("#start").disabled = false;
+    return true;
+  } catch (e) {
+    const aborted = controller.signal.aborted || e?.name === "AbortError";
+    bristolAbort = null;
+    $("#start").disabled = false;
+    if (aborted) {
+      closeModal();
+      $("#start").focus({ preventScroll: true });
+      return false;
+    }
+    console.error(e);
+    openModal(
+      "load-error",
+      "Bristol unavailable",
+      '<p id="track-load-error"></p>',
+      [
+        ["Retry", start],
+        ["Back to garage", closeModal],
+      ],
+    );
+    $("#track-load-error").textContent =
+      e?.message || "Could not download the Bristol track.";
+    return false;
+  }
+}
+
+async function start() {
+  if (!view || bristolAbort) return;
   audio.start();
+  const track = circuits[trackIdx],
+    chosenModel = modelIdx;
+  if (track.id === "oval" && !view.bristolVenue) {
+    if (!(await ensureBristol())) return;
+  }
   closeModal();
   view.leave();
   race?.dispose();
-  race = new Race(circuits[trackIdx], modelIdx);
+  race = new Race(track, chosenModel);
   lastImpact = -1;
   hudAt = -1;
   feedback = "";
@@ -209,7 +294,9 @@ function openModal(type, title, body, buttons) {
       ? "CHECKERED FLAG"
       : type === "controls"
         ? "DRIVER HANDBOOK"
-        : "RACE CONTROL";
+        : type === "loading" || type === "load-error"
+          ? "TRACK DOWNLOAD"
+          : "RACE CONTROL";
   const actions = $("#dialog-actions");
   actions.replaceChildren();
   for (const [label, fn] of buttons) {
@@ -333,7 +420,7 @@ function action(cmd) {
       ]?.focus();
     if (cmd === "accept") buttons[i]?.click();
     if ((cmd === "cancel" || cmd === "pause") && modal !== "results") {
-      if (modal === "controls") buttons[0]?.click();
+      if (modal === "controls" || modal === "loading") buttons[0]?.click();
       else closeModal();
     }
     return;
@@ -572,15 +659,14 @@ window.render_game_to_text = () =>
 renderGarage();
 drawSound();
 try {
-  const [bristolVenue, lib] = await Promise.all([
-    loadBristol(),
+  const [lib] = await Promise.all([
     loadBodies(),
     readyPhysics,
     document.fonts.load('italic 800 80px "Barlow Condensed"'),
     document.fonts.load('500 12px "IBM Plex Mono"'),
   ]);
 
-  view = new View(canvas, lib, bristolVenue);
+  view = new View(canvas, lib);
   if (modelIdx) view.selectModel(modelIdx);
   $("#loading").hidden = true;
   $("#start").disabled = false;

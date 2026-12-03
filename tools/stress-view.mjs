@@ -20,6 +20,9 @@ try {
   await page.goto(process.argv[3] || "http://127.0.0.1:4317");
   await page.waitForSelector("#start:enabled");
   await page.locator("#start").click();
+  await page.waitForFunction(
+    () => JSON.parse(window.render_game_to_text()).mode === "race",
+  );
   const result = await page.evaluate(async () => {
     const { race, view } = window.fixture(),
       c = race.player;
