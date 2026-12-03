@@ -32,17 +32,79 @@ const colors = [
 const qYaw = (y) => ({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
 export const neutral = { gas: 0, brake: 0, steer: 0 };
 const approach = (a, b, max) => a + clamp(b - a, -max, max);
-export function predictedPace(track, s, speed, spec) {
-  let target = spec.vmax * 0.94;
+const AI_STYLES = {
+  cautious: {
+    name: "cautious",
+    vmaxScale: 0.92,
+    cornerGrip: 0.77,
+    brakeDecel: 9.2,
+    followBuffer: 1.38,
+    gapMargin: 1.35,
+    laneCooldown: 8.5,
+    passDelta: 1.15,
+    laneRate: 1.55,
+    mistakeProb: 0.0018,
+  },
+  balanced: {
+    name: "balanced",
+    vmaxScale: 0.94,
+    cornerGrip: 0.81,
+    brakeDecel: 10.2,
+    followBuffer: 1.0,
+    gapMargin: 1.0,
+    laneCooldown: 6.0,
+    passDelta: 0.5,
+    laneRate: 1.9,
+    mistakeProb: 0.0055,
+  },
+  aggressive: {
+    name: "aggressive",
+    vmaxScale: 0.97,
+    cornerGrip: 0.86,
+    brakeDecel: 11.1,
+    followBuffer: 0.72,
+    gapMargin: 0.72,
+    laneCooldown: 3.4,
+    passDelta: 0.2,
+    laneRate: 2.55,
+    mistakeProb: 0.011,
+  },
+  erratic: {
+    name: "erratic",
+    vmaxScale: 0.955,
+    cornerGrip: 0.835,
+    brakeDecel: 10.4,
+    followBuffer: 0.88,
+    gapMargin: 0.9,
+    laneCooldown: 4.6,
+    passDelta: 0.35,
+    laneRate: 2.2,
+    mistakeProb: 0.032,
+  },
+};
+const pickStyle = (i, seed) => {
+  const r = wrap(Math.sin((i * 19.31 + seed * 7.13) * 43.17) * 97, 1);
+  if (r < 0.3) return AI_STYLES.cautious;
+  if (r < 0.6) return AI_STYLES.balanced;
+  if (r < 0.85) return AI_STYLES.aggressive;
+  return AI_STYLES.erratic;
+};
+export function predictedPace(track, s, speed, spec, style = null) {
+  const vmaxScale = style?.vmaxScale ?? 0.94,
+    cornerGrip = style?.cornerGrip ?? 0.81,
+    brakeDecel = style?.brakeDecel ?? 10.2;
+  let target = spec.vmax * vmaxScale;
   for (const meters of [0, 12, 26, 45, 70, 104, 145]) {
     const p = track.sample(s + meters);
     const limit = Math.sqrt(
-      (spec.grip * 0.81 + 9.81 * Math.abs(Math.sin(p.bank))) /
+      (spec.grip * cornerGrip + 9.81 * Math.abs(Math.sin(p.bank))) /
         Math.max(0.0001, Math.abs(p.bend)),
     );
     target = Math.min(
       target,
-      Math.sqrt(limit * limit + 2 * 10.2 * Math.max(0, meters - speed * 0.26)),
+      Math.sqrt(
+        limit * limit + 2 * brakeDecel * Math.max(0, meters - speed * 0.26),
+      ),
     );
   }
   return clamp(target, 10, spec.vmax);
@@ -53,13 +115,18 @@ export class Race {
     model = 0,
     { reference = false, allAI = false, seed = 19 } = {},
   ) {
+    const safeSeed = Number.isFinite(seed) ? seed >>> 0 : 19;
     this.track = track;
     this.reference = reference;
     this.allAI = allAI;
-    this.seed = seed;
-    let debrisSeed = seed >>> 0;
+    this.seed = safeSeed;
+    let debrisSeed = safeSeed;
     this.debrisRandom = () =>
       (debrisSeed = (Math.imul(1664525, debrisSeed) + 1013904223) >>> 0) /
+      4294967296;
+    let aiSeed = (safeSeed ^ 0x9e3779b9) >>> 0;
+    this.aiRandom = () =>
+      (aiSeed = (Math.imul(1664525, aiSeed) + 1013904223) >>> 0) /
       4294967296;
     this.world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     this.world.timestep = DT;
@@ -77,6 +144,7 @@ export class Race {
     this.wallHits = 0;
     this.wallTouches = 0;
     this.passes = 0;
+    this.mistakes = 0;
     this.lastHit = 0;
     this.finishers = [];
     this.cars = [];
@@ -84,7 +152,7 @@ export class Race {
     this.flagHistory = ["rolling"];
     this.makeWalls();
     for (let i = 0; i < FIELD; i++) {
-      const spec = carspecs[i === PLAYER ? model : (i + seed) % 3],
+      const spec = carspecs[i === PLAYER ? model : (i + safeSeed) % 3],
         s = -41 - Math.floor(i / 2) * 6.6 - (i % 2) * 0.75,
         d = (i % 2 ? 1 : -1) * laneOffset;
       const p = track.sample(s, d),
@@ -148,10 +216,17 @@ export class Race {
         finishLap: 0,
         lastContact: -5,
         color:
-          i === PLAYER ? spec.color : colors[(i * 7 + seed) % colors.length],
+          i === PLAYER
+            ? spec.color
+            : colors[(i * 7 + safeSeed) % colors.length],
         number: i === PLAYER ? spec.number : 100 + i,
         name: i === PLAYER ? "YOU" : names[i],
-        pace: 0.88 + wrap(Math.sin((i + seed) * 8.47) * 91, 1) * 0.105,
+        pace: 0.88 + wrap(Math.sin((i + safeSeed) * 8.47) * 91, 1) * 0.105,
+        style: this.reference ? AI_STYLES.balanced : pickStyle(i, safeSeed),
+        passes: 0,
+        mistake: null,
+        mistakeCount: 0,
+        nextMistake: 6 + wrap(Math.sin((i + safeSeed) * 5.73) * 61, 1) * 8,
       };
       // Unique two-digit numbers within each field.
       if (i !== PLAYER) car.number = (i * 7 + 3) % 97;
@@ -301,6 +376,7 @@ export class Race {
   ai(c) {
     // Plan for the weaker axle after a cut or wheel loss. Remaining grip
     // limits corner speed and increases the distance needed to match traffic.
+    const style = this.reference ? AI_STYLES.balanced : c.style;
     const tireGrip =
       Math.min(
         c.tires[0].grip + c.tires[1].grip,
@@ -309,11 +385,12 @@ export class Race {
     const t = this.track,
       now = this.time,
       pace =
-        predictedPace(t, c.s, c.speed, c.spec) *
+        predictedPace(t, c.s, c.speed, c.spec, style) *
         c.pace *
         (t.id === "road" ? 0.87 : 1) *
         (1 - 0.33 * c.cage.damage) *
         Math.sqrt(tireGrip);
+    if (c.mistake && now >= c.mistake.until) c.mistake = null;
     let limit = pace,
       front = null,
       closest = 95;
@@ -335,8 +412,15 @@ export class Race {
           (c.speed ** 2 - Math.max(0, front.forward) ** 2) / (22 * tireGrip),
         )
       : 0;
-    if (front && closest < 14 + c.speed * 0.28 + brakingGap) {
-      if (!this.reference && now >= c.laneUntil && front.forward < pace - 0.5) {
+    if (
+      front &&
+      closest < (14 + c.speed * 0.28) * style.followBuffer + brakingGap
+    ) {
+      if (
+        !this.reference &&
+        now >= c.laneUntil &&
+        front.forward < pace - style.passDelta
+      ) {
         const outer = Math.min(4.35, t.width - 2.6);
         const lanes = (
           t.id === "oval"
@@ -353,20 +437,23 @@ export class Race {
               (o) =>
                 o !== c &&
                 (Math.abs(o.d - d) < 2.25 || Math.abs(o.lane - d) < 2.25) &&
-                this.gap(o.s, c.s) > -9 &&
-                this.gap(o.s, c.s) < 18,
+                this.gap(o.s, c.s) > -9 * style.gapMargin &&
+                this.gap(o.s, c.s) < 18 * style.gapMargin,
             ),
         );
         if (safe !== undefined) {
           c.lane = safe;
-          c.laneUntil = now + 6;
+          c.laneUntil = now + style.laneCooldown;
+          c.passes++;
           this.passes++;
         }
       }
       if (Math.abs(front.d - c.lane) < 2.4 || Math.abs(front.d - c.d) < 2.2) {
         const gap = Math.max(
             0,
-            closest - 6.6 - Math.max(0, c.speed - front.forward) * 0.22,
+            closest -
+              6.6 * style.followBuffer -
+              Math.max(0, c.speed - front.forward) * (0.22 * style.followBuffer),
           ),
           leadSpeed = Math.max(0, front.forward);
         limit = Math.min(
@@ -376,17 +463,71 @@ export class Race {
         );
       }
     }
+    const activeMistakes = this.cars.reduce(
+      (n, o) => n + (o.mistake && o.mistake.until > now ? 1 : 0),
+      0,
+    );
+    if (
+      !this.reference &&
+      (this.phase === "green" ||
+        (this.phase === "yellow" && c.yellowCrossing === null)) &&
+      now >= c.nextMistake &&
+      !c.mistake &&
+      c.forward > 18 &&
+      c.cage.damage <= 0.55 &&
+      activeMistakes < 3 &&
+      this.aiRandom() < style.mistakeProb
+    ) {
+      const r = this.aiRandom();
+      const ahead = t.sample(c.s + 28);
+      let m;
+      if (Math.abs(ahead.bend) > 0.0035) {
+        const sign = ahead.bend >= 0 ? 1 : -1;
+        m = {
+          type: "lateBrake",
+          until: now + 0.75 + r * 0.45,
+          paceBoost: 1.13 + r * 0.05,
+          laneDrift: sign * (1.0 + r * 0.6),
+        };
+      } else if (Math.abs(c.steer) > 0.22 || Math.abs(c.surface.bend) > 0.0025) {
+        const sign = this.aiRandom() < 0.5 ? -1 : 1;
+        m = {
+          type: "loose",
+          until: now + 0.45 + r * 0.35,
+          steerBias: sign * (0.18 + r * 0.14),
+          gasFloor: 0.72,
+        };
+      } else {
+        const sign = this.aiRandom() < 0.5 ? -1 : 1;
+        m = {
+          type: "wander",
+          until: now + 0.9 + r * 0.55,
+          laneDrift: sign * (0.85 + r * 0.5),
+          paceScale: 0.89 + r * 0.05,
+        };
+      }
+      c.mistake = m;
+      c.nextMistake = m.until + 12 + this.aiRandom() * 10;
+      c.mistakeCount++;
+      this.mistakes++;
+    }
     c.targetPace = limit;
   }
   autoDrive(c) {
+    const style = this.reference ? AI_STYLES.balanced : c.style;
+    if (c.mistake && this.time >= c.mistake.until) c.mistake = null;
     if (c.targetPace === undefined || (this.tick + c.i) % 10 === 0) this.ai(c);
+    const t = this.track;
+    const laneGoal = c.mistake?.laneDrift
+      ? clamp(c.lane + c.mistake.laneDrift, -t.width + 1.35, t.width - 1.35)
+      : c.lane;
     c.drivingLine = approach(
       c.drivingLine,
-      c.lane,
-      DT * (c.speed < 8 ? 3 : 1.9),
+      laneGoal,
+      DT * (c.speed < 8 ? 3 : style.laneRate),
     );
     const look = clamp(5 + c.speed * 0.48, 8, 28),
-      p = this.track.sample(c.s + look, c.drivingLine);
+      p = t.sample(c.s + look, c.drivingLine);
     const desired = Math.atan2(p.x - c.x, p.z - c.z);
     const heading = angle(desired - c.yaw);
     const velocity = c.body.linvel();
@@ -398,10 +539,20 @@ export class Race {
       Math.atan(2.91 * curvature) +
       0.13 * (wanted - c.yawRate) +
       0.12 * heading;
-    const steer = clamp(-steeringAngle / this.steerLock(c), -1, 1);
+    let steer = clamp(-steeringAngle / this.steerLock(c), -1, 1);
     const recovery =
-      Math.abs(heading) > 0.45 || Math.abs(c.d) > this.track.width - 0.85;
+      Math.abs(heading) > 0.45 || Math.abs(c.d) > t.width - 0.85;
+    if (recovery || (this.phase === "yellow" && c.yellowCrossing !== null)) {
+      c.mistake = null;
+    } else if (c.mistake?.steerBias) {
+      steer = clamp(steer + c.mistake.steerBias, -1, 1);
+    }
     let target = recovery ? Math.min(c.targetPace, 14) : c.targetPace;
+    if (!recovery && c.mistake) {
+      if (c.mistake.paceBoost)
+        target = Math.min(c.spec.vmax, target * c.mistake.paceBoost);
+      if (c.mistake.paceScale) target *= c.mistake.paceScale;
+    }
     if (this.phase === "yellow" && c.yellowCrossing !== null)
       target = Math.min(target, paceSpeed);
     const diff = target - c.forward;
@@ -410,9 +561,13 @@ export class Race {
       0.2,
       1,
     );
+    let gas = clamp(0.18 + diff * 0.37, 0, throttleLimit);
+    if (!recovery && c.mistake?.gasFloor) {
+      gas = Math.max(gas, Math.min(throttleLimit, c.mistake.gasFloor));
+    }
     return {
       steer,
-      gas: clamp(0.18 + diff * 0.37, 0, throttleLimit),
+      gas,
       brake: clamp(-diff * 0.21, 0, 1),
     };
   }
@@ -853,7 +1008,10 @@ export class Race {
         s: c.yellowLine + gridLength - Math.floor(i / 2) * 6.6 - (i % 2) * 0.75,
         d: (i % 2 ? 1 : -1) * laneOffset,
       }));
-      for (const c of this.cars) c.lapStart = 0;
+      for (const c of this.cars) {
+        c.lapStart = 0;
+        c.mistake = null;
+      }
       this.debrisContacts?.clear();
       this.debris.length = 0;
       this.flag("regroup");
