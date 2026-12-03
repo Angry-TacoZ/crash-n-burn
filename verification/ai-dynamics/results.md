@@ -54,3 +54,46 @@ npm.cmd run verify
 ```
 
 [Baseline JSON](baseline.json) · [Candidate JSON](candidate.json)
+
+---
+
+## Pace & Off-Rails Dynamics Upgrade (`b721633` vs. Pace Candidate)
+
+- **Prior revision**: `b721633fc2c381699be00bca4f69cac57c461701` (pre-pace fix, `prev-b721633.json`)
+- **Candidate**: Working tree after matching `predictedPace()` to `driveCar()`'s banked lateral capacity, raising `c.pace` (`0.96–1.00`), removing the flat `0.87` Kettle Ridge multiplier, adding smooth apex/weave `lineBias`, speed-scaled passing clearances, and responsive steering/throttle (`candidate-pace.json`).
+
+### Per-Trial Pace & Slip Comparison
+
+| Track | Seed | Prior Time (s) | Candidate Time (s) | Prior Fastest Lap (s) | Candidate Fastest Lap (s) | Prior Median Lap (s) | Candidate Median Lap (s) | Prior Cars w/ Slide > 0.05 | Candidate Cars w/ Slide > 0.05 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| oval | 19 | 221.433 | 168.433 | 21.833 | 16.667 | 23.483 | 17.550 | 0 | 39 |
+| oval | 41 | 251.150 | 183.933 | 22.250 | 16.933 | 23.283 | 17.650 | 2 | 42 |
+| oval | 73 | 215.050 | 181.183 | 21.900 | 16.733 | 23.967 | 17.683 | 3 | 41 |
+| oval | 107 | 231.817 | 150.583 | 22.217 | 16.817 | 23.500 | 17.683 | 1 | 19 |
+| road | 19 | 258.233 | 304.017 | — | 60.683 | — | 69.317 | 0 | 43 |
+| road | 41 | 300.433 | 237.367 | — | — | — | — | 0 | 38 |
+| road | 73 | 245.117 | 245.750 | — | — | — | — | 0 | 36 |
+| road | 107 | 234.050 | 243.717 | — | — | — | — | 0 | 36 |
+
+All 8 trials finished `43 / 43` with `1` caution per race (`stoppedCar.passed: 35`, `repeatability.identical: true`, `damagedGuardrail.mistakeCount: 0`, `malformedSeed.ok: true`).
+
+### Per-Archetype Aggregate (`candidate-pace.json`)
+
+| Style | Entries | Mean Best Lap (s) | Mean Passes | Mean Mistakes | Mean Max Slide | Mean Damage | Mean Finish |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `aggressive` | 60 | 24.541 | 9.350 | 1.600 | 0.865 | 0.502 | 23.783 |
+| `balanced` | 112 | 22.545 | 5.821 | 1.143 | 0.757 | 0.426 | 21.384 |
+| `erratic` | 70 | 21.933 | 7.614 | 2.843 | 0.731 | 0.426 | 19.071 |
+| `cautious` | 102 | 20.981 | 3.892 | 0.471 | 0.712 | 0.468 | 23.637 |
+
+### Tradeoffs & Limitations
+
+- Raising Bristol cornering speed cut oval race times by ~`44–81 s` and dropped median lap times from `23.5 s` to `17.6 s`, at the cost of higher pack contacts (`1,739` mean vs. `1,047` on `b721633` oval) and higher average car damage (`0.426–0.502` vs. `0.270–0.340`).
+- On `road`, 2-lap features with an active caution reset `lapStart` on regroup, so `bestLap` is `0` on several trials (`road` seeds `41`, `73`, `107`); overall race time improved on `road` `41` (`237.4 s` vs. `300.4 s`) while `road` `19` stretched to `304.0 s` due to traffic collisions (`1,581` contacts).
+
+```powershell
+node tools/ai-eval.mjs verification/ai-dynamics/candidate-pace.json
+npm.cmd run verify
+```
+
+[Prior b721633 JSON](prev-b721633.json) · [Pace Candidate JSON](candidate-pace.json)

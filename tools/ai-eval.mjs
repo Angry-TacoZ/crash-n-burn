@@ -53,8 +53,24 @@ for (const track of circuits) {
         meanDamage: mean(group.map((c) => c.cage.damage)),
         meanRejoins: mean(group.map((c) => c.rejoins)),
         meanFinish: mean(group.map((c) => c.finish || FIELD)),
+        meanMaxSlide: mean(group.map((c) => c.maxRearSlide ?? c.rearSlide ?? 0)),
       };
     }
+
+    const bestLaps = race.cars
+      .filter((c) => c.best > 0)
+      .map((c) => c.best)
+      .sort((a, b) => a - b);
+    const fastestLap = bestLaps[0] ? round(bestLaps[0]) : 0;
+    const medianLap = bestLaps.length
+      ? round(bestLaps[Math.floor(bestLaps.length / 2)])
+      : 0;
+    const maxRearSlide = round(
+      Math.max(...race.cars.map((c) => c.maxRearSlide ?? c.rearSlide ?? 0)),
+    );
+    const carsWithSlide = race.cars.filter(
+      (c) => (c.maxRearSlide ?? c.rearSlide ?? 0) > 0.05,
+    ).length;
 
     const allFinite = race.cars.every((c, idx) =>
       Number.isFinite(c.x + c.z + c.speed) && c.s - start[idx] > track.length,
@@ -67,6 +83,10 @@ for (const track of circuits) {
       computeMs,
       finishers: race.finishers.length,
       allFiniteAndAdvanced: allFinite,
+      fastestLap,
+      medianLap,
+      maxRearSlide,
+      carsWithSlide,
       flags: race.flagHistory,
       contacts: race.contacts,
       wallHits: race.wallHits,
@@ -82,6 +102,7 @@ for (const track of circuits) {
         laps: c.finishLap,
         finishSeconds: round(c.finishTime),
         bestLap: round(c.best),
+        maxRearSlide: round(c.maxRearSlide ?? c.rearSlide ?? 0),
         passes: c.passes ?? 0,
         mistakes: c.mistakeCount ?? 0,
         damage: round(c.cage.damage),
