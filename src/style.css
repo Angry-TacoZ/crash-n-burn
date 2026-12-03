@@ -242,6 +242,90 @@ small,
   z-index: 1;
   font-size: 13px;
 }
+.car-stats {
+  position: absolute;
+  top: 46px;
+  right: 18px;
+  width: 204px;
+  z-index: 1;
+  pointer-events: none;
+  background: #172021cc;
+  border: 1px solid #4d5855;
+  border-top: 2px solid var(--car, var(--hot));
+  border-radius: 4px;
+  padding: 9px 11px 10px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 28px #0004;
+}
+.car-stats-head {
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid #394443;
+}
+.car-stats-head .eyebrow {
+  font-size: 9px;
+  margin-bottom: 2px;
+}
+#car-strength {
+  display: block;
+  font: 700 16px/1.1 var(--display);
+  letter-spacing: 0.2px;
+  color: var(--cream);
+}
+.car-stats-list {
+  display: grid;
+  gap: 7px;
+}
+.stat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 3px;
+  font: 500 9.5px var(--mono);
+  letter-spacing: 0.6px;
+  color: #b9c4be;
+}
+.stat-label {
+  text-transform: uppercase;
+}
+.stat-val {
+  color: #dde3db;
+}
+.stat-row.lead .stat-val {
+  color: var(--cream);
+  font-weight: 700;
+}
+.stat-track {
+  position: relative;
+  height: 7px;
+  border-radius: 2px;
+  background: #101617;
+  border: 1px solid #384342;
+  overflow: hidden;
+}
+.stat-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--car, var(--hot));
+  transition: width 180ms ease-out;
+  border-radius: 1px;
+}
+.stat-row.lead .stat-fill {
+  box-shadow: 0 0 10px color-mix(in srgb, var(--car, var(--hot)) 65%, white 35%);
+}
+.stat-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stat-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: #f3f0e566;
+  transform: translateX(-50%);
+}
 .stage-foot {
   position: absolute;
   bottom: 17px;
@@ -765,8 +849,33 @@ footer button span {
     left: 13px;
     right: 13px;
   }
+  .stage-number {
+    top: 16px;
+    right: 16px;
+  }
+  .car-stats {
+    top: 40px;
+    right: 14px;
+    width: 196px;
+    padding: 9px 10px;
+  }
+  #car-strength {
+    font-size: 16px;
+  }
 }
 @media (max-width: 680px) {
+  .car-stats {
+    top: 38px;
+    right: 12px;
+    width: 170px;
+    padding: 8px 9px;
+  }
+  .car-stats-list {
+    gap: 6px;
+  }
+  .stat-head {
+    font-size: 9px;
+  }
   .top {
     height: 51px;
     padding: 0 14px;

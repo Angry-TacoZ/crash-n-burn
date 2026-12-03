@@ -59,12 +59,102 @@ function mapMarkup(t, live = false) {
     "</svg>"
   );
 }
+const statDefs = [
+  {
+    key: "vmax",
+    label: "Top speed",
+    format: (v) => Math.round(v * 2.23694) + " mph",
+  },
+  {
+    key: "power",
+    label: "Acceleration",
+    format: (v) => v.toFixed(1) + " m/s²",
+  },
+  {
+    key: "grip",
+    label: "Handling",
+    format: (v) => (v / 9.81).toFixed(2) + " G",
+  },
+  {
+    key: "mass",
+    label: "Weight",
+    format: (v) => v.toLocaleString("en-US") + " kg",
+  },
+];
+const statBounds = Object.fromEntries(
+  statDefs.map(({ key }) => {
+    const vals = carspecs.map((s) => s[key]);
+    return [key, { min: Math.min(...vals), max: Math.max(...vals) }];
+  }),
+);
+const relativeStatPct = (key, value) => {
+  const { min, max } = statBounds[key];
+  return max === min ? 100 : 34 + ((value - min) / (max - min)) * 66;
+};
+function renderCarStats(spec) {
+  const panel = $("#car-stats");
+  if (!panel) return;
+  if (!panel.dataset.built) {
+    panel.innerHTML =
+      '<div class="car-stats-head"><span class="eyebrow">STRENGTH</span><strong id="car-strength"></strong></div>' +
+      '<div class="car-stats-list">' +
+      statDefs
+        .map(
+          ({ key, label }) =>
+            '<div class="stat-row" data-stat-row="' +
+            key +
+            '"><div class="stat-head"><span class="stat-label">' +
+            label +
+            '</span><span class="stat-val" data-stat-val="' +
+            key +
+            '"></span></div><div class="stat-track" data-stat-track="' +
+            key +
+            '" role="meter" aria-label="' +
+            label +
+            '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="stat-fill" data-stat-fill="' +
+            key +
+            '"></div><div class="stat-ticks" data-stat-ticks="' +
+            key +
+            '"></div></div></div>',
+        )
+        .join("") +
+      "</div>";
+    panel.dataset.built = "1";
+  }
+  panel.style.setProperty("--car", spec.color);
+  $("#car-strength").textContent = spec.strength;
+  for (const { key, format } of statDefs) {
+    const val = spec[key],
+      pct = relativeStatPct(key, val),
+      formatted = format(val),
+      row = panel.querySelector('[data-stat-row="' + key + '"]'),
+      track = panel.querySelector('[data-stat-track="' + key + '"]'),
+      fill = panel.querySelector('[data-stat-fill="' + key + '"]'),
+      valEl = panel.querySelector('[data-stat-val="' + key + '"]'),
+      ticksEl = panel.querySelector('[data-stat-ticks="' + key + '"]');
+    row.classList.toggle("lead", val === statBounds[key].max);
+    valEl.textContent = formatted;
+    fill.style.width = pct.toFixed(1) + "%";
+    track.setAttribute("aria-valuenow", String(Math.round(pct)));
+    track.setAttribute("aria-valuetext", formatted);
+    ticksEl.innerHTML = carspecs
+      .filter((other) => other !== spec)
+      .map(
+        (other) =>
+          '<i class="stat-tick" style="left:' +
+          relativeStatPct(key, other[key]).toFixed(1) +
+          '%"></i>',
+      )
+      .join("");
+  }
+}
 function renderGarage() {
   const spec = carspecs[modelIdx],
     t = circuits[trackIdx];
   $("#make").textContent = spec.make.toUpperCase() + " MOTORSPORT";
   $("#model").textContent = spec.name;
   $("#stage-number").textContent = "NO. " + spec.number;
+  renderCarStats(spec);
   $("#car-class").textContent = spec.type.toUpperCase();
   $("#models").innerHTML = carspecs
     .map(
