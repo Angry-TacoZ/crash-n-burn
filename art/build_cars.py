@@ -53,7 +53,7 @@ def rings(name, sections, finish):
             faces.append((a,b,b+n,a+n))
     return part(name,[v for ring in sections for v in ring],faces,finish)
 
-def axle(name, x,h,z, layers, finish, sides=24):
+def axle(name, x,h,z, layers, finish, sides=48):
     return rings(name,[[(x+offset,h+radius*math.sin(i*math.tau/sides),
                          z+radius*math.cos(i*math.tau/sides)) for i in range(sides)]
                        for offset,radius in layers],finish)
@@ -117,7 +117,7 @@ def make_car(kind):
     cut_front, cut_rear = 1.91, -1.96
     zs = set(z for z,_ in keys+deck) | {cut_front,cut_rear,-.91,.90,.94}
     for wz in wheel_z:
-        zs.update(wz+.425*math.cos(i*math.pi/14) for i in range(15))
+        zs.update(wz+.425*math.cos(i*math.pi/28) for i in range(29))
     sections = []
     for z in sorted(zs):
         w,top = profile(z,keys),profile(z,deck)
@@ -171,17 +171,29 @@ def make_car(kind):
         box("Inner door tub",side*.89,.52,-.02,.08,.64,1.77,"Carbon")
         for h in (.38,.64):
             bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
-        box("Door race skin",side*1.013,.51,-.02,.045,.57,1.84,"TeamPaint")["panel"]=door
+        # A shallow pressed skin with chamfered corners and a rolled perimeter.
+        # Keep the broad face behind the existing flat race-number decal.
+        outline=[(.225,-.86),(.25,-.94),(.75,-.94),(.795,-.86),
+                 (.795,.82),(.75,.90),(.25,.90),(.225,.82)]
+        inset=[(.255,-.83),(.275,-.90),(.725,-.90),(.765,-.83),
+               (.765,.79),(.725,.86),(.275,.86),(.255,.79)]
+        rings("Door race skin",[[(side*x,h,z) for h,z in contour]
+                                for x,contour in ((.995,outline),(1.035,inset))],
+              "TeamPaint")["panel"]=door
         box("Composite sill",side*.99,.145,-.02,.13,.075,1.94,"Carbon")["panel"]=door
         box("Sill flash",side*1.034,.23,-.02,.024,.07,1.93,"Accent")["panel"]=door
         for wz in wheel_z:
             first=set(collection.objects)
             beads=[(-.16,.232),(-.16,.309),(-.12,.355),(.095,.355),(.13,.326),(.13,.232)]
-            verts=[(side*(.94+d),.36+r*math.sin(i*math.tau/24),wz+r*math.cos(i*math.tau/24))
-                   for d,r in beads for i in range(24)]
-            faces=[(j*24+i,j*24+(i+1)%24,k*24+(i+1)%24,k*24+i)
-                   for j in range(len(beads)) for k in [(j+1)%len(beads)] for i in range(24)]
-            part("Racing slick",verts,faces,"Rubber")["tire"]=True
+            segments=48
+            verts=[(side*(.94+d),.36+r*math.sin(i*math.tau/segments),wz+r*math.cos(i*math.tau/segments))
+                   for d,r in beads for i in range(segments)]
+            faces=[(j*segments+i,j*segments+(i+1)%segments,k*segments+(i+1)%segments,k*segments+i)
+                   for j in range(len(beads)) for k in [(j+1)%len(beads)] for i in range(segments)]
+            tire=part("Racing slick",verts,faces,"Rubber")
+            tire["tire"]=True
+            for face in tire.data.polygons:
+                face.use_smooth=True
             axle("Wheel barrel",side*.94,.36,wz,[(-side*.155,.233),(side*.13,.233)],"Rim")
             axle("Rim flange",side*1.073,.36,wz,[(0,.239),(side*.006,.22)],"Steel")
             axle("Rim dish",side*1.083,.36,wz,[(0,.207),(side*.006,.197)],"Rim")
