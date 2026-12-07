@@ -1,0 +1,22 @@
+{
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "cars": 43,
+  "samples": {
+    "normal": {
+      "frameMedian": 16.699999999999818,
+      "frameP95": 16.800000000000182,
+      "stepMedian": 0.10000002384185791,
+      "stepP95": 0.19999992847442627,
+      "renderCpuMedian": 3,
+      "renderCpuP95": 3.5999999046325684
+    },
+    "collision-heavy": {
+      "frameMedian": 33.399999999999636,
+      "frameP95": 50,
+      "stepMedian": 0.8999999761581421,
+      "stepP95": 1.3000000715255737,
+      "renderCpuMedian": 33.39999997615814,
+      "renderCpuP95": 34.699999928474426
+    }
+  }
+}

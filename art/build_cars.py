@@ -58,6 +58,13 @@ def axle(name, x,h,z, layers, finish, sides=48):
                          z+radius*math.cos(i*math.tau/sides)) for i in range(sides)]
                        for offset,radius in layers],finish)
 
+def annulus(name, x, h, z, layers, finish, sides=48):
+    verts=[(x+d,h+r*math.sin(i*math.tau/sides),z+r*math.cos(i*math.tau/sides))
+           for d,r in layers for i in range(sides)]
+    faces=[(j*sides+i,j*sides+(i+1)%sides,k*sides+(i+1)%sides,k*sides+i)
+           for j in range(len(layers)) for k in [(j+1)%len(layers)] for i in range(sides)]
+    return part(name,verts,faces,finish)
+
 def bar(name,a,b,r,finish):
     start,end = Vector(a),Vector(b)
     axis = (end-start).normalized()
@@ -116,32 +123,38 @@ def make_car(kind):
             (1.48,height+.02),(2.02,height-.015),(nose,height-(.04 if truck else .16))]
     cut_front, cut_rear = 1.91, -1.96
     zs = set(z for z,_ in keys+deck) | {cut_front,cut_rear,-.91,.90,.94}
+    # Wheel arches already contribute dense longitudinal samples.
+    zs.update(z for i in range(25) for z in [tail+(nose-tail)*i/24]
+              if all(abs(z-wz)>.426 for wz in wheel_z))
     for wz in wheel_z:
-        zs.update(wz+.425*math.cos(i*math.pi/28) for i in range(29))
+        zs.update(wz+.425*math.cos(i*math.pi/20) for i in range(21))
     sections = []
     for z in sorted(zs):
         w,top = profile(z,keys),profile(z,deck)
         arch = max([.12]+[.355+math.sqrt(max(0,.425**2-(z-wz)**2)) for wz in wheel_z if abs(z-wz)<=.426])
         shoulder = max(arch+.019,top-.085)
+        # Crown the hood and roll the shoulder into the sides with a few broad facets.
         sections.append([(x,h,z) for x,h in [(-.72,.125),(-w+.035,arch),(-w,shoulder),
-                           (-w+.065,top),(-w*.69,top+.032),(0,top+.048),
-                           (w*.69,top+.032),(w-.065,top),(w,shoulder),(w-.035,arch),(.72,.125)]])
+                           (-w+.025,top-.035),(-w+.065,top),(-w*.72,top+.028),
+                           (-w*.38,top+.044),(0,top+.05),(w*.38,top+.044),
+                           (w*.72,top+.028),(w-.065,top),(w-.025,top-.035),
+                           (w,shoulder),(w-.035,arch),(.72,.125)]])
     core=[]
     for ring in sections:
         z=ring[0][2]
         if cut_rear<=z<=cut_front:
-            core.append([(x*.83 if -.92<=z<=.91 and i in (1,2,8,9) else x,h,z)
+            core.append([(x*.83 if -.92<=z<=.91 and i in (1,2,12,13) else x,h,z)
                          for i,(x,h,z) in enumerate(ring)])
     shell_faces=[]
     for j in range(len(core)-1):
-        for i in range(11):
-            if core[j][0][2]>=.94 and 3<=i<=6:
+        for i in range(15):
+            if core[j][0][2]>=.94 and 4<=i<=9:
                 continue
-            a,b=j*11+i,j*11+(i+1)%11
-            shell_faces.append((a,b,b+11,a+11))
+            a,b=j*15+i,j*15+(i+1)%15
+            shell_faces.append((a,b,b+15,a+15))
     part("Stamped bodywork",[v for r in core for v in r],shell_faces,"TeamPaint")
-    bonnet=[r[3:8] for r in core if r[0][2]>=.94]
-    hood_faces=[(j*5+i,j*5+i+1,j*5+i+6,j*5+i+5) for j in range(len(bonnet)-1) for i in range(4)]
+    bonnet=[r[4:11] for r in core if r[0][2]>=.94]
+    hood_faces=[(j*7+i,j*7+i+1,j*7+i+8,j*7+i+7) for j in range(len(bonnet)-1) for i in range(6)]
     part("Stamped hood",[v for r in bonnet for v in r],hood_faces,"TeamPaint")["panel"]="hood"
     for xx in (-.48,.48):
         bar("Hood underside rib",(xx,profile(1.0,deck),1.0),(-xx,profile(1.85,deck),1.85),.023,"Steel")["panel"]="hood"
@@ -171,20 +184,39 @@ def make_car(kind):
         box("Inner door tub",side*.89,.52,-.02,.08,.64,1.77,"Carbon")
         for h in (.38,.64):
             bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
-        # A shallow pressed skin with chamfered corners and a rolled perimeter.
-        # Keep the broad face behind the existing flat race-number decal.
-        outline=[(.225,-.86),(.25,-.94),(.75,-.94),(.795,-.86),
-                 (.795,.82),(.75,.90),(.25,.90),(.225,.82)]
-        inset=[(.255,-.83),(.275,-.90),(.725,-.90),(.765,-.83),
-               (.765,.79),(.725,.86),(.275,.86),(.255,.79)]
-        rings("Door race skin",[[(side*x,h,z) for h,z in contour]
-                                for x,contour in ((.995,outline),(1.035,inset))],
-              "TeamPaint")["panel"]=door
+        # Crown the detachable skin into the adjacent fenders. A small inset at
+        # its perimeter reads as a panel seam while exposing the tub on release.
+        heights=[.225,.29,.42,.60,.73,.795]
+        lengths=[-.93,-.85,-.55,-.02,.51,.81,.89]
+        verts=[]
+        for h in heights:
+            for z in lengths:
+                crown=math.sin(math.pi*(h-.225)/.57)*math.sin(math.pi*(z+.93)/1.82)
+                verts.append((side*(.995+.040*crown),h,z))
+        faces=[(j*len(lengths)+i,j*len(lengths)+i+1,
+                (j+1)*len(lengths)+i+1,(j+1)*len(lengths)+i)
+               for j in range(len(heights)-1) for i in range(len(lengths)-1)]
+        part("Door race skin",verts,faces,"TeamPaint")["panel"]=door
         box("Composite sill",side*.99,.145,-.02,.13,.075,1.94,"Carbon")["panel"]=door
         box("Sill flash",side*1.034,.23,-.02,.024,.07,1.93,"Accent")["panel"]=door
         for wz in wheel_z:
+            # Two narrow facets roll the painted edge into the wheel opening.
+            lip=[]
+            for i in range(21):
+                a=math.pi*i/20
+                z=wz+.425*math.cos(a)
+                h=.355+.425*math.sin(a)
+                w=profile(z,keys)
+                lip.extend([(side*(w-.035),h,z),
+                            (side*(w-.016),h+.014,z),
+                            (side*(w-.010),h+.035,z)])
+            lip_faces=[(i*3+j,(i+1)*3+j,(i+1)*3+j+1,i*3+j+1)
+                       for i in range(20) for j in range(2)]
+            part("Fender lip",lip,lip_faces,"TeamPaint")
             first=set(collection.objects)
-            beads=[(-.16,.232),(-.16,.309),(-.12,.355),(.095,.355),(.13,.326),(.13,.232)]
+            beads=[(-.16,.232),(-.16,.27),(-.155,.31),(-.14,.338),(-.115,.353),
+                   (-.09,.355),(.065,.355),(.09,.352),(.112,.34),(.126,.32),
+                   (.13,.29),(.13,.255),(.13,.232)]
             segments=48
             verts=[(side*(.94+d),.36+r*math.sin(i*math.tau/segments),wz+r*math.cos(i*math.tau/segments))
                    for d,r in beads for i in range(segments)]
@@ -194,14 +226,15 @@ def make_car(kind):
             tire["tire"]=True
             for face in tire.data.polygons:
                 face.use_smooth=True
-            axle("Wheel barrel",side*.94,.36,wz,[(-side*.155,.233),(side*.13,.233)],"Rim")
-            axle("Rim flange",side*1.073,.36,wz,[(0,.239),(side*.006,.22)],"Steel")
-            axle("Rim dish",side*1.083,.36,wz,[(0,.207),(side*.006,.197)],"Rim")
+            axle("Wheel barrel",side*.94,.36,wz,[(-side*.155,.233),(side*.10,.233)],"Rim")
+            annulus("Rim flange",side*1.055,.36,wz,[(0,.239),(side*.006,.239),
+                    (side*.006,.22),(0,.22)],"Steel")
+            axle("Rim dish",side*1.045,.36,wz,[(0,.207),(side*.008,.197)],"Rim")
             for i in range(10):
                 a = i*math.tau/10
-                bar("Wheel spoke",(side*1.095,.36+.07*math.sin(a+.1),wz+.07*math.cos(a+.1)),
-                    (side*1.092,.36+.195*math.sin(a),wz+.195*math.cos(a)),.016,"Steel")
-            axle("Center lock",side*1.10,.36,wz,[(0,.066),(side*.018,.061)],"Amber",6)
+                bar("Wheel spoke",(side*1.07,.36+.07*math.sin(a+.1),wz+.07*math.cos(a+.1)),
+                    (side*1.068,.36+.195*math.sin(a),wz+.195*math.cos(a)),.016,"Steel")
+            axle("Center lock",side*1.075,.36,wz,[(0,.066),(side*.018,.061)],"Amber",6)
             for a in (.5, .72):
                 mark=(side*1.078,.36+.284*math.sin(a),wz+.284*math.cos(a))
                 end=(mark[0],.36+.284*math.sin(a+.12),wz+.284*math.cos(a+.12))
@@ -218,13 +251,22 @@ def make_car(kind):
                 (w-.08,top,z),(w,top-.035,z),(.94,bottom,z)]
     rings("Flush glazing",[cab(rear,base,base+.07,.88),cab(roofback,base,roof,.75),
           cab(rooffront,base,roof,.75),cab(front,base,base+.068,.89)],"Glass")
-    box("Painted roof",0,roof+.014,(roofback+rooffront)/2,1.43,.046,rooffront-roofback+.02,"TeamPaint")
+    def roof_section(z, rise, width):
+        return [(-width,roof-.01+rise,z),(-width*.7,roof+.014+rise,z),
+                (0,roof+.025+rise,z),(width*.7,roof+.014+rise,z),
+                (width,roof-.01+rise,z),(width,roof-.025,z),(-width,roof-.025,z)]
+    rings("Painted roof",[roof_section(roofback-.01,0,.71),
+         roof_section((roofback+rooffront)/2,.018,.72),
+         roof_section(rooffront+.01,0,.71)],"TeamPaint")
     for side in (-1,1):
         for za,zb in [(rear,roofback),(front,rooffront)]:
             bar("Body pillar",(side*.924,base+.025,za),(side*.75,roof-.014,zb),.039,"TeamPaint")
         bar("Window rail",(side*.75,roof-.004,roofback),(side*.75,roof-.004,rooffront),.032,"TeamPaint")
         bar("Door pillar",(side*.93,base,roofback+.24),(side*.752,roof-.025,roofback+.24),.042,"Carbon")
-        box("Door mirror",side*1.015,base+.16,.67,.17,.09,.16,"TeamPaint")["panel"]="doorL" if side>0 else "doorR"
+        mirror=[(.93,.04,.06),(1.00,.06,.085),(1.10,.045,.065)]
+        rings("Door mirror",[[(side*x,base+.16+h,.67+z) for h,z in
+             [(-hh,-zz),(-hh,zz),(hh*.6,zz),(hh,-zz*.55)]]
+             for x,hh,zz in mirror],"TeamPaint")["panel"]="doorL" if side>0 else "doorR"
         # Black woven window net, following the taper from sill to roof rail.
         for j in range(5):
             zz=roofback+.14+j*.138

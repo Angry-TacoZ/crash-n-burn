@@ -1,0 +1,53 @@
+{
+  "0069254": {
+    "kestrel": {
+      "vertices": 13562,
+      "triangles": 7696,
+      "deformVertices": 13200
+    },
+    "vector": {
+      "vertices": 13438,
+      "triangles": 7648,
+      "deformVertices": 13056
+    },
+    "hauler": {
+      "vertices": 13714,
+      "triangles": 7792,
+      "deformVertices": 13488
+    }
+  },
+  "6faf216": {
+    "kestrel": {
+      "vertices": 16162,
+      "triangles": 11032,
+      "deformVertices": 16296
+    },
+    "vector": {
+      "vertices": 16014,
+      "triangles": 10984,
+      "deformVertices": 16152
+    },
+    "hauler": {
+      "vertices": 16274,
+      "triangles": 11128,
+      "deformVertices": 16584
+    }
+  },
+  "working": {
+    "kestrel": {
+      "vertices": 20284,
+      "triangles": 15478,
+      "deformVertices": 19218
+    },
+    "vector": {
+      "vertices": 20154,
+      "triangles": 15430,
+      "deformVertices": 19074
+    },
+    "hauler": {
+      "vertices": 20502,
+      "triangles": 15604,
+      "deformVertices": 19596
+    }
+  }
+}
