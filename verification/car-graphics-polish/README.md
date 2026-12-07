@@ -1,3 +1,25 @@
+# Polygon budget revision — December 7
+
+This is the current revision; the sections below record the preceding experiment and its limitations.
+
+The [component audit](mesh-counts.json) reports every exported component for every car at main (`0069254`), initial PR (`6faf216`), prior dense revision (`ff90950`) and the current working export. Counts are exported triangles, not draw calls. The generator now uses 32-sided tires with eight cross-section rings, a single annular rim face, 24-sided wheel discs, eight spokes, and four-sided bars. It eliminates 48-sided concealed discs and repeated wheel-arch body sections. It retains the 0.355 m tire radius, wheel pivots, panel identities and damage pipeline. The tapered nose, trapezoidal grille, narrower lamp shapes, crown, roof, mirrors, doors and fender edge use the existing low-poly surfaces and small targeted additions.
+
+| Car | Main triangles | Previous PR triangles | Current triangles | Main / current deformable non-indexed vertices |
+| --- | ---: | ---: | ---: | ---: |
+| Kestrel | 7,696 | 15,478 | 7,932 | 13,200 / 12,996 |
+| Vector | 7,648 | 15,430 | 7,932 | 13,056 / 12,996 |
+| Hauler | 7,792 | 15,604 | 8,054 | 13,488 / 13,362 |
+
+In Kestrel, tire triangles fell from 4,992 to 2,048, rim flange from 1,536 to 256, spokes from 800 to 384, and each of the rotor, dish and barrel groups from 752 to 368. The `optimized/` and `main/` directories show matching views of all vehicles; the model changes improve tire shape and trim, though the broad nose and rear remain stylistically angular and the artistic outcome is subject to human review.
+
+The 24-segment comparison used a copy of the same generator with only `segments=32` replaced by `segments=24`, built under ignored `output/tire24`. `tire24-*-wheel.png` shows the result; `optimized/*-wheel.png` shows 32 segments at the same angle. Both use eight tire rings. The 32-segment version costs 512 more tire triangles per vehicle and was retained for the cleaner close-up profile. Regenerate using the substitution above and `node tools/car-graphics-views.mjs tire24 output/tire24-views`.
+
+Latest matched single-run measurements are `performance-main-latest.json` and `performance-optimized.json`: normal frame median/P95 was 16.7/16.8 ms for both; repeated damage across 43 cars was 16.7/33.4 ms on main and 33.3/33.5 ms optimized. CPU render submission including deformation and normals was 22.1/23.7 ms on main and 24.3/26.9 ms optimized. The repeated-hit scenario is synthetic and extreme; frame timestamps are refresh-quantized, GPU work is not separately measured, and these samples are not repeated trials. Tests ran on an RTX 4090; other hardware remains untested. The optimized CPU median is about 10% above main but below the preceding 33.4 ms result.
+
+Build, simulation verification, stress, debris, race-back, banking, controlled impact, and both full browser races passed on the optimized assets; browser errors were empty. The original browser puncture scenario passed, and the impact test detached nose, hood and wheel. `optimized-impact/` shows the Kestrel; previously identified gaps remain for all-angle damage on the other models, full steering clearance and door decal/hull alignment during detachment.
+
+---
+
 # Car graphics revision — work in progress
 
 Base: 006925465cb79e106e8985d6243df2a41010e9dc. Initial PR: 6faf2167b35bbfa30374b168f783fd4b3ba7b496. Revised assets are in this commit; regenerate with `blender --background --python-exit-code 1 --python art/build_cars.py` followed by `node art/build-debris-hulls.mjs`.

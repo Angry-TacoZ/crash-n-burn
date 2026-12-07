@@ -18,7 +18,9 @@ try {
   });
   if (revision !== 'working') await page.route('**/cars/*.glb', async route => {
     const name = new URL(route.request().url()).pathname.split('/').pop();
-    const body = execFileSync('git', ['show', `${revision}:public/cars/${name}`], { maxBuffer: 10_000_000 });
+    const body = revision === 'tire24'
+      ? fs.readFileSync(`output/tire24/public/cars/${name}`)
+      : execFileSync('git', ['show', `${revision}:public/cars/${name}`], { maxBuffer: 10_000_000 });
     await route.fulfill({ status: 200, contentType: 'model/gltf-binary', body });
   });
   const errors = [];
