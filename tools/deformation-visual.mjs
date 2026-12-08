@@ -20,6 +20,7 @@ try {
   await page.addStyleTag({content:'.vehicle-title,.stage-number,.stage-foot{visibility:hidden!important}'});
   const scenarios=[
     {name:'side',hit:[1.02,.48,0,-1,0,13],count:4},
+    {name:'side-extreme',hit:[1.02,.48,0,-1,0,35],count:8},
     {name:'front',hit:[0,.5,2.2,0,-1,30],count:1},
     {name:'scrape',hit:[1.02,.48,.1,-.2,-.98,3],count:20},
   ];

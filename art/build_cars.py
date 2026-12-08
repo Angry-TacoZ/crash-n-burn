@@ -92,7 +92,7 @@ def running_gear(wheel_z):
         for z in wheel_z:
             # The hub overlaps the inner barrel at the wheel's steering and spin pivot.
             axle("Hub carrier",side*.94,.36,z,
-                 [(side*d,r) for d,r in [(-.17,.074),(-.095,.104),(0,.103)]],"Steel",12)
+                 [(side*d,r) for d,r in [(-.17,.074),(-.095,.104),(0,.103)]],"Steel",12)["damageRole"]="mechanical"
             axle("Brake rotor",side*.94,.36,z,[(-side*.105,.205),(-side*.08,.205)],"Steel")
             bar("Damper",(side*.81,.36,z),(x,.63,z-.09),.042,"Amber")
         for dz in (-.26,.26):
@@ -103,7 +103,7 @@ def running_gear(wheel_z):
         box("Chassis crossmember",0,.53 if z < -2 else .29,z,1.28,.12,.13,"Steel")
     axle("Live rear axle",0,.36,rear,[(-.89,.075),(.89,.075)],"Steel",12)
     axle("Differential housing",0,.36,rear,
-         [(-.24,.08),(-.15,.156),(-.075,.178),(.10,.178),(.21,.086)],"Rim",12)
+         [(-.24,.08),(-.15,.156),(-.075,.178),(.10,.178),(.21,.086)],"Rim",12)["damageRole"]="mechanical"
     bar("Differential input shaft",(0,.36,rear+.09),(0,.34,.50),.049,"Steel")
     bar("Rear lateral link",(-.60,.48,rear-.15),(.74,.35,rear-.08),.028,"Steel")
     for obj in set(collection.objects)-first:
@@ -158,10 +158,10 @@ def make_car(kind):
     for xx in (-.48,.48):
         bar("Hood underside rib",(xx,profile(1.0,deck),1.0),(-xx,profile(1.85,deck),1.85),.023,"Steel")["panel"]="hood"
     box("Engine bay floor",0,.225,1.38,1.65,.07,1.37,"Carbon")
-    box("V8 block",0,.46,1.34,.62,.34,.74,"Rim")
-    box("Air plenum",0,.718,1.32,.39,.14,.50,"Carbon")
+    box("V8 block",0,.46,1.34,.62,.34,.74,"Rim")["damageRole"]="mechanical"
+    box("Air plenum",0,.718,1.32,.39,.14,.50,"Carbon")["damageRole"]="mechanical"
     for side in (-1,1):
-        box("Valve cover",side*.31,.61,1.34,.19,.12,.68,"Steel")
+        box("Valve cover",side*.31,.61,1.34,.19,.12,.68,"Steel")["damageRole"]="mechanical"
         for j in range(4):
             z=1.08+j*.16
             bar("Header primary",(side*.40,.55,z),(side*.58,.33,z-.08),.036,"Steel")
@@ -252,7 +252,7 @@ def make_car(kind):
         return [(-.94,bottom,z),(-w,top-.035,z),(-w+.08,top,z),
                 (w-.08,top,z),(w,top-.035,z),(.94,bottom,z)]
     rings("Flush glazing",[cab(rear,base,base+.07,.88),cab(roofback,base,roof,.75),
-          cab(rooffront,base,roof,.75),cab(front,base,base+.068,.89)],"Glass")
+          cab(rooffront,base,roof,.75),cab(front,base,base+.068,.89)],"Glass")["damageRole"]="glass"
     def roof_section(z, rise, width):
         return [(-width,roof-.01+rise,z),(-width*.7,roof+.014+rise,z),
                 (0,roof+.025+rise,z),(width*.7,roof+.014+rise,z),

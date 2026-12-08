@@ -30,9 +30,12 @@ async function loadBody(spec) {
   const buckets = new Map();
   scene.traverse((obj) => {
     if (!obj.isMesh) return;
-    const wheel = obj.userData.wheel;
+    const wheel = obj.userData.wheel,
+      role = obj.userData.damageRole;
     const key = Number.isInteger(wheel)
       ? (obj.userData.tire ? "tire" : "wheel") + wheel
+      : role === "glass" || role === "mechanical"
+        ? role
       : obj.userData.chassis
         ? "chassis"
         : obj.userData.panel || "body";
@@ -45,6 +48,15 @@ async function loadBody(spec) {
     g.applyMatrix4(obj.matrixWorld);
     for (const attr of Object.keys(g.attributes))
       if (!["position", "normal"].includes(attr)) g.deleteAttribute(attr);
+    if (role === "mechanical") {
+      // One frame anchor per authored component keeps it from stretching like
+      // sheet metal. The anchor is transformed with the source geometry.
+      g.computeBoundingBox();
+      const anchor = g.boundingBox.getCenter(new T.Vector3()),
+        anchors = new Float32Array(g.attributes.position.count * 3);
+      for (let i = 0; i < anchors.length; i += 3) anchor.toArray(anchors, i);
+      g.setAttribute("mechanicalAnchor", new T.BufferAttribute(anchors, 3));
+    }
     const count = g.attributes.position.count,
       name = obj.material.name.split(".")[0];
     const rgb = new T.Color(styles[name] || "#555555"),
@@ -69,13 +81,16 @@ async function loadBody(spec) {
       weights = new Float32Array(deformable ? pos.count * 8 : 0),
       nodes = new Uint8Array(weights.length);
     if (deformable)
-      for (let i = 0; i < pos.count; i++)
-        skinWeights(pos.getX(i), pos.getY(i), pos.getZ(i)).forEach(
+      for (let i = 0; i < pos.count; i++) {
+        const anchor = g.attributes.mechanicalAnchor || pos;
+        skinWeights(anchor.getX(i), anchor.getY(i), anchor.getZ(i)).forEach(
           ([id, w], j) => {
             nodes[i * 8 + j] = id;
             weights[i * 8 + j] = w;
           },
         );
+      }
+    g.deleteAttribute("mechanicalAnchor");
     g.translate(-center[0], -center[1], -center[2]);
     parts.set(key, {
       g,
@@ -268,13 +283,14 @@ export function makeVehicle(library, spec, color, number, accent) {
     surfaces.push({
       key,
       g,
+      mesh,
       scuff,
       base: part.g.attributes.position.array,
       weights: part.weights,
       nodes: part.nodes,
       paint: colors.array.slice(),
     });
-    if (key !== "body" && key !== "chassis") panels.set(key, pivot);
+    if (!["body", "chassis", "glass", "mechanical"].includes(key)) panels.set(key, pivot);
     const decal = decals.pieces.get(key);
     if (decal) {
       pivot.add(decal);
@@ -337,10 +353,22 @@ export function makeVehicle(library, spec, color, number, accent) {
     revision = cage.revision;
     peak = 0;
     for (const surface of surfaces) {
-      const { key, g, base, weights, nodes, paint } = surface;
-      if (key === "chassis" && frameRevision === cage.frameRevision) continue;
+      const { key, g, base, weights, nodes, paint, mesh } = surface;
+      const framePart = key === "chassis" || key === "mechanical" || key === "glass";
+      if (framePart && frameRevision === cage.frameRevision) continue;
+      if (key === "glass") {
+        // A coarse low-poly failure cue: remove the glazing only once the
+        // cabin frame has distorted substantially, not on a rigid translation.
+        const frame = cage.frameOffset, origin = 3 * (3 * 2);
+        let distortion = 0;
+        for (let z = 1; z <= 3; z++) for (let y = 0; y < 2; y++) for (let x = 0; x < 3; x++) {
+          const node = 3 * (x + 3 * (y + 2 * z));
+          distortion = Math.max(distortion, Math.hypot(frame[node] - frame[origin], frame[node + 1] - frame[origin + 1], frame[node + 2] - frame[origin + 2]));
+        }
+        if (distortion > 0.30) mesh.visible = false;
+      }
       const displacement =
-        key === "chassis"
+        framePart
           ? cage.frameOffset
           : (releasedOffsets?.get(key) ?? cage.offset);
       if (panels.has(key) && panels.get(key).parent !== root) continue;
