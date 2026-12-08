@@ -1,0 +1,57 @@
+{
+  "revision": "ede57cc",
+  "mode": "no-debris",
+  "dt": 0.016666666666666666,
+  "steps": 240,
+  "contacts": 13,
+  "cars": [
+    {
+      "model": "kestrel",
+      "peakShell": 1.0465699434280396,
+      "peakFrame": 0,
+      "minLateralGap": 1.0177225800580345,
+      "peakParts": 1,
+      "damage": 0.2066553306023515
+    },
+    {
+      "model": "vector",
+      "peakShell": 1.131678581237793,
+      "peakFrame": 0,
+      "minLateralGap": 1.016097950458061,
+      "peakParts": 1,
+      "damage": 0.3103041270051044
+    },
+    {
+      "model": "hauler",
+      "peakShell": 0.7730206251144409,
+      "peakFrame": 0,
+      "minLateralGap": 1.027323770642397,
+      "peakParts": 0,
+      "damage": 0.15042797288368362
+    },
+    {
+      "model": "kestrel",
+      "peakShell": 0.41008472442626953,
+      "peakFrame": 0,
+      "minLateralGap": 1.0408902090493939,
+      "peakParts": 0,
+      "damage": 0.07416106651351875
+    },
+    {
+      "model": "vector",
+      "peakShell": 0.2641761302947998,
+      "peakFrame": 0,
+      "minLateralGap": 1.0435626916587353,
+      "peakParts": 0,
+      "damage": 0.03784479657293616
+    },
+    {
+      "model": "hauler",
+      "peakShell": 0.09587955474853516,
+      "peakFrame": 0,
+      "minLateralGap": 1.0545496763807023,
+      "peakParts": 0,
+      "damage": 0.010462906540348127
+    }
+  ]
+}
