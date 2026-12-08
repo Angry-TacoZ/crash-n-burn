@@ -1,0 +1,247 @@
+{
+  "baseline": "e1c89e928cc3b177fe1e027fdb5c8175063ad0fd",
+  "input": {
+    "contact": [
+      1.02,
+      0.48,
+      0
+    ],
+    "direction": [
+      -1,
+      0
+    ],
+    "speed": 13,
+    "settleSteps": 90,
+    "dt": 0.016666666666666666
+  },
+  "results": [
+    {
+      "hits": 1,
+      "minimumWidth": 1.241298034787178,
+      "rows": [
+        {
+          "layer": 0,
+          "station": 0,
+          "width": 2.0999118089675903,
+          "rightOffset": -0.021402359008789062,
+          "verticalOffset": -0.0035388916730880737
+        },
+        {
+          "layer": 0,
+          "station": 1,
+          "width": 1.778323233127594,
+          "rightOffset": -0.3640316128730774,
+          "verticalOffset": -0.019592158496379852
+        },
+        {
+          "layer": 0,
+          "station": 2,
+          "width": 1.241298034787178,
+          "rightOffset": -0.9361928105354309,
+          "verticalOffset": 0.021927103400230408
+        },
+        {
+          "layer": 0,
+          "station": 3,
+          "width": 1.778323233127594,
+          "rightOffset": -0.3640316128730774,
+          "verticalOffset": -0.01823708415031433
+        },
+        {
+          "layer": 0,
+          "station": 4,
+          "width": 2.0999118089675903,
+          "rightOffset": -0.021402359008789062,
+          "verticalOffset": -0.0034996867179870605
+        },
+        {
+          "layer": 1,
+          "station": 0,
+          "width": 2.103858232498169,
+          "rightOffset": -0.017197728157043457,
+          "verticalOffset": 0.005385398864746094
+        },
+        {
+          "layer": 1,
+          "station": 1,
+          "width": 1.845447063446045,
+          "rightOffset": -0.29251599311828613,
+          "verticalOffset": 0.12422573566436768
+        },
+        {
+          "layer": 1,
+          "station": 2,
+          "width": 1.4139229357242584,
+          "rightOffset": -0.7522735595703125,
+          "verticalOffset": 0.3775821924209595
+        },
+        {
+          "layer": 1,
+          "station": 3,
+          "width": 1.845447063446045,
+          "rightOffset": -0.29251599311828613,
+          "verticalOffset": 0.1253145933151245
+        },
+        {
+          "layer": 1,
+          "station": 4,
+          "width": 2.103858232498169,
+          "rightOffset": -0.017197728157043457,
+          "verticalOffset": 0.005416989326477051
+        }
+      ]
+    },
+    {
+      "hits": 4,
+      "minimumWidth": 0.829419732093811,
+      "rows": [
+        {
+          "layer": 0,
+          "station": 0,
+          "width": 2.039647698402405,
+          "rightOffset": -0.0856093168258667,
+          "verticalOffset": -0.014155566692352295
+        },
+        {
+          "layer": 0,
+          "station": 1,
+          "width": 0.829419732093811,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": -0.07836863398551941
+        },
+        {
+          "layer": 0,
+          "station": 2,
+          "width": 0.9699636697769165,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 0.08770841360092163
+        },
+        {
+          "layer": 0,
+          "station": 3,
+          "width": 0.829419732093811,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": -0.07294833660125732
+        },
+        {
+          "layer": 0,
+          "station": 4,
+          "width": 2.039647698402405,
+          "rightOffset": -0.0856093168258667,
+          "verticalOffset": -0.013998746871948242
+        },
+        {
+          "layer": 1,
+          "station": 0,
+          "width": 2.0554332733154297,
+          "rightOffset": -0.06879091262817383,
+          "verticalOffset": 0.021541595458984375
+        },
+        {
+          "layer": 1,
+          "station": 1,
+          "width": 1.0217886194586754,
+          "rightOffset": -1.1700639724731445,
+          "verticalOffset": 0.49690282344818115
+        },
+        {
+          "layer": 1,
+          "station": 2,
+          "width": 0.9247862100601196,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 1.3799999952316284
+        },
+        {
+          "layer": 1,
+          "station": 3,
+          "width": 1.0217886194586754,
+          "rightOffset": -1.1700639724731445,
+          "verticalOffset": 0.5012582540512085
+        },
+        {
+          "layer": 1,
+          "station": 4,
+          "width": 2.0554332733154297,
+          "rightOffset": -0.06879091262817383,
+          "verticalOffset": 0.021667957305908203
+        }
+      ]
+    },
+    {
+      "hits": 12,
+      "minimumWidth": 0.9555579423904419,
+      "rows": [
+        {
+          "layer": 0,
+          "station": 0,
+          "width": 1.8789435625076294,
+          "rightOffset": -0.256827712059021,
+          "verticalOffset": -0.042466700077056885
+        },
+        {
+          "layer": 0,
+          "station": 1,
+          "width": 1.0082594156265259,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": -0.23510590195655823
+        },
+        {
+          "layer": 0,
+          "station": 2,
+          "width": 1.4298912286758423,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 0.26312512159347534
+        },
+        {
+          "layer": 0,
+          "station": 3,
+          "width": 1.0082594156265259,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": -0.21884500980377197
+        },
+        {
+          "layer": 0,
+          "station": 4,
+          "width": 1.8789435625076294,
+          "rightOffset": -0.256827712059021,
+          "verticalOffset": -0.04199618101119995
+        },
+        {
+          "layer": 1,
+          "station": 0,
+          "width": 1.926300048828125,
+          "rightOffset": -0.20637273788452148,
+          "verticalOffset": 0.06462478637695312
+        },
+        {
+          "layer": 1,
+          "station": 1,
+          "width": 0.9555579423904419,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 1.3799999952316284
+        },
+        {
+          "layer": 1,
+          "station": 2,
+          "width": 1.2943588495254517,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 1.3799999952316284
+        },
+        {
+          "layer": 1,
+          "station": 3,
+          "width": 0.9555579423904419,
+          "rightOffset": -1.3799999952316284,
+          "verticalOffset": 1.3799999952316284
+        },
+        {
+          "layer": 1,
+          "station": 4,
+          "width": 1.926300048828125,
+          "rightOffset": -0.20637273788452148,
+          "verticalOffset": 0.06500387191772461
+        }
+      ]
+    }
+  ]
+}
