@@ -187,19 +187,24 @@ def make_car(kind):
             bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
         # Crown the detachable skin into the adjacent fenders. A small inset at
         # its perimeter reads as a panel seam while exposing the tub on release.
-        heights=[.225,.29,.42,.60,.73,.795]
-        lengths=[-.93,-.85,-.55,-.02,.51,.81,.89]
+        heights=[0,.12,.35,.65,.88,1]
+        # Leave a narrow gap inside the adjoining fender boundaries so the
+        # deformable meshes do not overlap and flicker at the front seam.
+        lengths=[-.89,-.83,-.55,-.02,.51,.81,.87]
         verts=[]
-        for h in heights:
+        for t in heights:
             for z in lengths:
-                crown=math.sin(math.pi*(h-.225)/.57)*math.sin(math.pi*(z+.93)/1.82)
-                verts.append((side*(.995+.040*crown),h,z))
+                top=profile(z,deck)-.085
+                h=.225+(top-.225)*t
+                w=profile(z,keys)
+                crown=.004*math.sin(math.pi*t)*math.sin(math.pi*(z+.89)/1.76)
+                verts.append((side*(w-.035+.035*t+crown),h,z))
         faces=[(j*len(lengths)+i,j*len(lengths)+i+1,
                 (j+1)*len(lengths)+i+1,(j+1)*len(lengths)+i)
                for j in range(len(heights)-1) for i in range(len(lengths)-1)]
         part("Door race skin",verts,faces,"TeamPaint")["panel"]=door
-        box("Composite sill",side*.99,.145,-.02,.13,.075,1.94,"Carbon")["panel"]=door
-        box("Sill flash",side*1.034,.23,-.02,.024,.07,1.93,"Accent")["panel"]=door
+        box("Composite sill",side*.96,.145,-.02,.09,.075,1.94,"Carbon")["panel"]=door
+        box("Sill flash",side*1.01,.23,-.02,.012,.07,1.93,"Accent")["panel"]=door
         for wz in wheel_z:
             # A narrow facet rolls the painted edge into the wheel opening.
             lip=[]

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "kestrel",
+    "attachedToDebris": true,
+    "containsDecal": true
+  },
+  {
+    "name": "vector",
+    "attachedToDebris": true,
+    "containsDecal": true
+  },
+  {
+    "name": "hauler",
+    "attachedToDebris": true,
+    "containsDecal": true
+  }
+]
