@@ -180,7 +180,9 @@ def make_car(kind):
     # Side skirts, cut wheel openings, exposed brake discs and pressed race rims.
     for side in (-1,1):
         door="doorL" if side>0 else "doorR"
-        box("Inner door tub",side*.89,.52,-.02,.08,.64,1.77,"Carbon")
+        # The tub stays behind the painted skin; its former top protruded
+        # above the door and produced a wide black stripe along the beltline.
+        box("Inner door tub",side*.89,.50,-.02,.08,.55,1.77,"Carbon")
         for h in (.38,.64):
             bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
         # Crown the detachable skin into the adjacent fenders. A small inset at
