@@ -43,12 +43,35 @@ async function loadBody(spec) {
     if (!buckets.has(key))
       buckets.set(key, { pieces: [], paint: [], accent: [], count: 0 });
     const group = buckets.get(key),
+      mapped = Boolean(obj.material.map),
       g = obj.geometry.index
         ? obj.geometry.toNonIndexed()
         : obj.geometry.clone();
+    if (group.hasMap !== undefined && group.hasMap !== mapped)
+      throw new Error(`Vehicle group ${key} mixes textured and untextured meshes`);
+    group.hasMap = mapped;
+    if (mapped) {
+      if (group.texture && group.texture !== obj.material.map)
+        throw new Error(`Vehicle group ${key} uses multiple textures`);
+      if (group.sourceMaterial && group.sourceMaterial !== obj.material)
+        throw new Error(`Vehicle group ${key} uses multiple textured materials`);
+      group.texture = obj.material.map;
+      group.sourceMaterial = obj.material;
+      if (!group.material) {
+        group.material = obj.material.clone();
+        group.material.vertexColors = true;
+      }
+    }
     g.applyMatrix4(obj.matrixWorld);
+    const uvNames = new Set();
+    if (mapped) for (const value of Object.values(obj.material)) if (value?.isTexture) {
+      const uvName = value.channel ? `uv${value.channel}` : "uv";
+      if (!g.attributes[uvName]) throw new Error(`Vehicle group ${key} is missing ${uvName}`);
+      uvNames.add(uvName);
+    }
+    const authoredColor = mapped ? g.attributes.color : null;
     for (const attr of Object.keys(g.attributes))
-      if (!["position", "normal"].includes(attr)) g.deleteAttribute(attr);
+      if (!["position", "normal"].includes(attr) && !uvNames.has(attr)) g.deleteAttribute(attr);
     if (role === "mechanical") {
       // One frame anchor per authored component keeps it from stretching like
       // sheet metal. The anchor is transformed with the source geometry.
@@ -60,12 +83,23 @@ async function loadBody(spec) {
     }
     const count = g.attributes.position.count,
       name = obj.material.name.split(".")[0];
-    const rgb = new T.Color(styles[name] || "#555555"),
-      colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) rgb.toArray(colors, i * 3);
-    g.setAttribute("color", new T.BufferAttribute(colors, 3));
-    if (name === "TeamPaint") group.paint.push([group.count, count]);
-    if (name === "Accent") group.accent.push([group.count, count]);
+    const rgb = new T.Color(mapped ? "#ffffff" : styles[name] || "#555555"),
+      colorSize = mapped ? 4 : 3,
+      colors = new Float32Array(count * colorSize);
+    for (let i = 0; i < count; i++) {
+      if (authoredColor) {
+        colors[i * colorSize] = authoredColor.getX(i);
+        colors[i * colorSize + 1] = authoredColor.getY(i);
+        colors[i * colorSize + 2] = authoredColor.getZ(i);
+        colors[i * colorSize + 3] = authoredColor.itemSize > 3 ? authoredColor.getW(i) : 1;
+      } else {
+        rgb.toArray(colors, i * colorSize);
+        if (mapped) colors[i * colorSize + 3] = 1;
+      }
+    }
+    g.setAttribute("color", new T.BufferAttribute(colors, colorSize));
+    if (!mapped && name === "TeamPaint") group.paint.push([group.count, count]);
+    if (!mapped && name === "Accent") group.accent.push([group.count, count]);
     group.count += count;
     group.pieces.push(g);
   });
@@ -103,6 +137,7 @@ async function loadBody(spec) {
       nodes,
       paint: b.paint,
       accent: b.accent,
+      material: b.material,
     });
   }
   return parts;
@@ -260,7 +295,7 @@ export function makeVehicle(library, spec, color, number, accent) {
     pivot.position.fromArray(part.center);
     root.add(pivot);
     if (part.wheel || part.tire) {
-      pivot.add(new T.Mesh(part.g, finish));
+      pivot.add(new T.Mesh(part.g, part.material || finish));
       if (part.wheel) wheels[part.index] = pivot;
       panels.set(key, pivot);
       continue;
@@ -276,7 +311,7 @@ export function makeVehicle(library, spec, color, number, accent) {
         for (let i = start; i < start + n; i++)
           colors.setXYZ(i, tint.r, tint.g, tint.b);
     }
-    const mesh = new T.Mesh(g, finish);
+    const mesh = new T.Mesh(g, part.material || finish);
     pivot.add(mesh);
     const scuff = new Uint8Array(colors.count);
     for (const [start, n] of [...part.paint, ...part.accent])
@@ -292,7 +327,7 @@ export function makeVehicle(library, spec, color, number, accent) {
       paint: colors.array.slice(),
     });
     if (!["body", "chassis", "glass", "mechanical", "structure"].includes(key)) panels.set(key, pivot);
-    const decal = key === "body" && hasStructure ? null : decals.pieces.get(key === "structure" ? "body" : key);
+    const decal = part.material || (key === "body" && hasStructure) ? null : decals.pieces.get(key === "structure" ? "body" : key);
     if (decal) {
       pivot.add(decal);
       const pos = decal.geometry.attributes.position,
