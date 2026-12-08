@@ -1,0 +1,38 @@
+[
+  {
+    "name": "moderate",
+    "speed": 10,
+    "count": 1,
+    "inside": 0,
+    "depth": 0,
+    "engineShift": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "severe",
+    "speed": 30,
+    "count": 1,
+    "inside": 0,
+    "depth": 0,
+    "engineShift": [
+      0,
+      0,
+      -0.1137074028350026
+    ]
+  },
+  {
+    "name": "repeated",
+    "speed": 25,
+    "count": 4,
+    "inside": 0,
+    "depth": 0,
+    "engineShift": [
+      0,
+      0,
+      -0.2837943844929056
+    ]
+  }
+]

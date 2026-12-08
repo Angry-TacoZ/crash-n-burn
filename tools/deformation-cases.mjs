@@ -1,5 +1,6 @@
 // Reproducible cage-only cases: distances in metres, velocities in m/s.
 import fs from 'node:fs';
+import path from 'node:path';
 const { Cage } = await import(process.argv[4] || '../src/softbody.js');
 const cases = [
   {name:'front-low',hit:[0,.5,2.2,0,-1,4],count:1},
@@ -52,5 +53,8 @@ for (const test of cases) {
     oppositeSide:[...Array(3)].map((_,k)=>cage.offset[node(test.hit[0]>=0?0:2,0,2)+k])});
 }
 const output={revision:process.argv[3]||'unrecorded',dt:1/60,settleSteps:90,results};
-if(process.argv[2]) fs.writeFileSync(process.argv[2],JSON.stringify(output,null,2)+'\n');
+if(process.argv[2]) {
+  fs.mkdirSync(path.dirname(process.argv[2]),{recursive:true});
+  fs.writeFileSync(process.argv[2],JSON.stringify(output,null,2)+'\n');
+}
 else console.log(JSON.stringify(output,null,2));
