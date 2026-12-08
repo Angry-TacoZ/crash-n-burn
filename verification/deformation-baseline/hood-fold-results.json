@@ -1,0 +1,17 @@
+[
+  {
+    "name": "kestrel",
+    "points": 170,
+    "maxError": 0.0007227104390618629
+  },
+  {
+    "name": "vector",
+    "points": 170,
+    "maxError": 0.0007221746292794568
+  },
+  {
+    "name": "hauler",
+    "points": 170,
+    "maxError": 0.0007214230691956197
+  }
+]

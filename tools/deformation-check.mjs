@@ -4,6 +4,7 @@ const {results}=JSON.parse(execFileSync(process.execPath,['tools/deformation-cas
 const byName=Object.fromEntries(results.map(r=>[r.name,r]));
 for(const r of results) {
   assert.ok(r.minLateralGap>=.099 && r.minLength>=.099 && r.minHeight>=.099, `${r.name}: cage node ordering`);
+  assert.ok(r.minJacobian>.1, `${r.name}: inverted or nearly collapsed cell corner`);
 }
 for(const name of ['side-moderate','side-repeated']) {
   assert.ok(byName[name].minWidth>=1.30 && byName[name].minLateralGap>=.449, `${name}: cabin clearance`);

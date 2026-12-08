@@ -324,6 +324,9 @@ def make_car(kind):
     for side in (-1,1):
         box("Spoiler endplate",side*.97,height+.18,tail+.115,.03,.14,.26,"TeamPaint")
     for obj in collection.objects:
+        if obj.name.startswith(("Painted roof","Body pillar","Window rail","Door pillar",
+                                "Window net","Rear glass brace","Windshield retaining strip")):
+            obj["damageRole"]="structure"
         if obj.name.startswith(("Splitter","Grille","Light bezel","Running light")):
             obj["panel"]="nose"
         elif obj.name.startswith(("Tail lamp","Rear valance","Rear fascia","LED rear","Rear tow","Diffuser","Spoiler","Rear spoiler")):

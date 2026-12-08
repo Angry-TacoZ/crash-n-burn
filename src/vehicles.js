@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { carspecs } from "./circuits.js";
 import { panelSpecs } from "./panels.js";
 import { skinWeights } from "./softbody.js";
+import { hoodCompression, hoodFold } from "./panel-deformation.js";
 
 const styles = {
   TeamPaint: "#ffffff",
@@ -34,7 +35,7 @@ async function loadBody(spec) {
       role = obj.userData.damageRole;
     const key = Number.isInteger(wheel)
       ? (obj.userData.tire ? "tire" : "wheel") + wheel
-      : role === "glass" || role === "mechanical"
+      : role === "glass" || role === "mechanical" || role === "structure"
         ? role
       : obj.userData.chassis
         ? "chassis"
@@ -180,15 +181,14 @@ function markings(spec, number, accent) {
     [0.07, 0.55, 0.44, 1],
   );
   const hh = spec.key === "hauler" ? 1.07 : spec.key === "vector" ? 0.98 : 0.92;
-  quad(
-    [
-      [-0.57, hh - 0.019, 1.86],
-      [0.57, hh - 0.019, 1.86],
-      [0.57, hh + 0.02, 1.07],
-      [-0.57, hh + 0.02, 1.07],
-    ],
-    [0.18, 0.1, 0.82, 0.49],
-  );
+  // Additional longitudinal segments let the marking follow the hood crease.
+  for (let i = 0; i < 4; i++) {
+    const a=i/4,b=(i+1)/4,
+      za=1.86-.79*a,zb=1.86-.79*b,
+      ya=hh-.019+.039*a,yb=hh-.019+.039*b;
+    quad([[-.57,ya,za],[.57,ya,za],[.57,yb,zb],[-.57,yb,zb]],
+      [.18,.1+.39*a,.82,.1+.39*b]);
+  }
   const tail = spec.key === "hauler" ? -2.5 : -2.38;
   const deck =
     spec.key === "hauler" ? 0.99 : spec.key === "vector" ? 0.9 : 0.84;
@@ -226,8 +226,8 @@ function markings(spec, number, accent) {
     ["doorR", 0, 6],
     ["doorL", 6, 6],
     ["body", 12, 6],
-    ["hood", 18, 6],
-    ["tail", 24, 12],
+    ["hood", 18, 24],
+    ["tail", 42, 12],
   ]) {
     const center = panelSpecs[key]?.center || [0, 0, 0],
       geometry = new T.BufferGeometry();
@@ -251,7 +251,8 @@ export function makeVehicle(library, spec, color, number, accent) {
   const root = new T.Group(),
     wheels = [],
     panels = new Map(),
-    surfaces = [];
+    surfaces = [],
+    hasStructure = library[carspecs.indexOf(spec)].has("structure");
   const decals = markings(spec, number, accent);
   for (const [key, part] of library[carspecs.indexOf(spec)]) {
     const pivot = new T.Group();
@@ -290,8 +291,8 @@ export function makeVehicle(library, spec, color, number, accent) {
       nodes: part.nodes,
       paint: colors.array.slice(),
     });
-    if (!["body", "chassis", "glass", "mechanical"].includes(key)) panels.set(key, pivot);
-    const decal = decals.pieces.get(key);
+    if (!["body", "chassis", "glass", "mechanical", "structure"].includes(key)) panels.set(key, pivot);
+    const decal = key === "body" && hasStructure ? null : decals.pieces.get(key === "structure" ? "body" : key);
     if (decal) {
       pivot.add(decal);
       const pos = decal.geometry.attributes.position,
@@ -354,7 +355,7 @@ export function makeVehicle(library, spec, color, number, accent) {
     peak = 0;
     for (const surface of surfaces) {
       const { key, g, base, weights, nodes, paint, mesh } = surface;
-      const framePart = key === "chassis" || key === "mechanical" || key === "glass";
+      const framePart = key === "chassis" || key === "mechanical" || key === "glass" || key === "structure";
       if (framePart && frameRevision === cage.frameRevision) continue;
       if (key === "glass") {
         // A coarse low-poly failure cue: remove the glazing only once the
@@ -371,6 +372,7 @@ export function makeVehicle(library, spec, color, number, accent) {
         framePart
           ? cage.frameOffset
           : (releasedOffsets?.get(key) ?? cage.offset);
+      const compression = key === "hood" ? hoodCompression(displacement) : 0;
       if (panels.has(key) && panels.get(key).parent !== root) continue;
       const pos = g.attributes.position.array,
         colors = g.attributes.color?.array;
@@ -387,9 +389,10 @@ export function makeVehicle(library, spec, color, number, accent) {
         }
         const k = i * 3;
         pos[k] = base[k] + x;
-        pos[k + 1] = base[k + 1] + y;
+        const fold = key === "hood" ? hoodFold(base[k + 2] + panelSpecs.hood.center[2], compression) : 0;
+        pos[k + 1] = base[k + 1] + y + fold;
         pos[k + 2] = base[k + 2] + z;
-        const dent = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+        const dent = Math.max(Math.abs(x), Math.abs(y + fold), Math.abs(z));
         peak = Math.max(peak, dent);
         if (paint && surface.scuff[i]) {
           // Bare metal catches light on local creases and rubbed edges.
