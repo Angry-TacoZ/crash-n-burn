@@ -28,6 +28,32 @@ for (let z = 0; z < nz; z++)
 function length(p, a, b) {
   return Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]);
 }
+
+// Project neighboring cage nodes apart along their original axes. The shell
+// can still shear and crush, but cannot pass through itself. These are game
+// constraints, not a measurement of a particular vehicle's crash structure.
+function separate(p, a, b, axis, minimum, velocity) {
+  const gap = p[b + axis] - p[a + axis];
+  if (gap >= minimum) return;
+  const correction = (minimum - gap) * 0.5;
+  p[a + axis] -= correction;
+  p[b + axis] += correction;
+  if (velocity) {
+    velocity[a + axis] = Math.min(0, velocity[a + axis]);
+    velocity[b + axis] = Math.max(0, velocity[b + axis]);
+  }
+}
+function constrain(p, velocity) {
+  for (let pass = 0; pass < 2; pass++)
+    for (let z = 0; z < nz; z++)
+      for (let y = 0; y < ny; y++)
+        for (let x = 0; x < nx; x++) {
+          const a = 3 * id(x, y, z), cabin = z > 0 && z < 4;
+          if (x < 2) separate(p, a, 3 * id(x + 1, y, z), 0, cabin ? 0.45 : 0.22, velocity);
+          if (y < 1) separate(p, a, 3 * id(x, y + 1, z), 1, cabin ? 0.85 : 0.35, velocity);
+          if (z < 4) separate(p, a, 3 * id(x, y, z + 1), 2, z === 1 || z === 2 ? 0.65 : 0.25, velocity);
+        }
+}
 export class Cage {
   constructor() {
     this.points = base.slice();
@@ -55,7 +81,7 @@ export class Cage {
     for (let i = 0; i < base.length; i += 3) {
       const dist =
         (base[i] - x) ** 2 +
-        ((base[i + 1] - y) * 0.53) ** 2 +
+        (base[i + 1] - y) ** 2 +
         (base[i + 2] - z) ** 2;
       const weight = Math.exp(-dist / 1.55);
       const localLoad = speed * Math.sqrt(weight);
@@ -80,21 +106,30 @@ export class Cage {
         );
         frameBent = true;
       }
-      const buckle =
-        (base[i + 1] > 0.8 ? 0.42 : -0.08) * Math.min(1, crush) +
-        0.1 * Math.sin(base[i + 2] * 4.1 + base[i] * 1.5);
-      for (const [k, dir] of [
-        [0, dx],
-        [1, buckle],
-        [2, dz],
-      ]) {
+      const upper = base[i + 1] > 0.8,
+        cabin = Math.abs(base[i + 2]) < 1.22,
+        end = Math.abs(base[i + 2]) > 1.22,
+        buckle = (upper && end ? 0.28 : -0.03) * Math.min(1, crush);
+      for (let k = 0; k < 3; k++) {
+        const dir = k === 0 ? dx : k === 1 ? buckle : dz;
         const indent = dir * crush * weight;
-        this.rest[i + k] =
-          base[i + k] +
-          clamp(this.rest[i + k] - base[i + k] + indent, -1.38, 1.38);
-        this.velocity[i + k] += indent * 16;
+        const travel = k === 0 ? (cabin ? (upper ? .26 : .42) : .72)
+          : k === 1 ? (upper && cabin ? .15 : .35)
+          : (cabin ? .30 : 1.0);
+        // Sheet-metal travel is relative to the yielded frame, so structural
+        // collapse can still move both surfaces under sufficiently heavy load.
+        const frame = this.frameOffset[i + k],
+          current = this.rest[i + k] - base[i + k] - frame;
+        // Light repeated contacts can make a shallow permanent dent, but do
+        // not keep crushing a panel indefinitely without a stronger impact.
+        const applied = speed <= 3.5 && current * indent >= 0
+          ? Math.sign(indent) * Math.min(Math.abs(indent), Math.max(0, .08 - Math.abs(current)))
+          : indent;
+        this.rest[i + k] = base[i + k] + frame + clamp(current + applied, -travel, travel);
+        this.velocity[i + k] += applied * 16;
       }
     }
+    constrain(this.rest);
     if (frameBent) this.frameRevision++;
     beams.forEach(([a, b], i) => {
       this.lengths[i] = length(this.rest, a, b);
@@ -126,8 +161,9 @@ export class Cage {
       v[i] += f[i] * dt;
       p[i] += v[i] * dt;
       if (this.awake <= 0) p[i] = r[i];
-      this.offset[i] = p[i] - base[i];
     }
+    constrain(p, v);
+    for (let i = 0; i < p.length; i++) this.offset[i] = p[i] - base[i];
     this.revision++;
   }
 }
