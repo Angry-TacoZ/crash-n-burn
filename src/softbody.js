@@ -43,7 +43,20 @@ function separate(p, a, b, axis, minimum, velocity) {
     velocity[b + axis] = Math.max(0, velocity[b + axis]);
   }
 }
-function constrain(p, velocity) {
+// The door beam sits inboard of the outer skin. Move its exclusion plane
+// with the frame and remove only the inward component of rebound velocity.
+function constrain(p, frame, velocity) {
+  for (let z = 1; z <= 3; z++)
+    for (let y = 0; y < ny; y++)
+      for (let side = -1; side <= 1; side += 2) {
+        const i = 3 * id(side + 1, y, z);
+        const limit = base[i] + frame[i] - side * (y ? .12 : .18);
+        if (side * (p[i] - limit) < 0) {
+          p[i] = limit;
+          if (velocity && side * velocity[i] < 0) velocity[i] = 0;
+        }
+      }
+
   for (let pass = 0; pass < 2; pass++)
     for (let z = 0; z < nz; z++)
       for (let y = 0; y < ny; y++)
@@ -129,7 +142,7 @@ export class Cage {
         this.velocity[i + k] += applied * 16;
       }
     }
-    constrain(this.rest);
+    constrain(this.rest, this.frameOffset);
     if (frameBent) this.frameRevision++;
     beams.forEach(([a, b], i) => {
       this.lengths[i] = length(this.rest, a, b);
@@ -162,7 +175,7 @@ export class Cage {
       p[i] += v[i] * dt;
       if (this.awake <= 0) p[i] = r[i];
     }
-    constrain(p, v);
+    constrain(p, this.frameOffset, v);
     for (let i = 0; i < p.length; i++) this.offset[i] = p[i] - base[i];
     this.revision++;
   }

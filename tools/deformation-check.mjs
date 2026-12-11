@@ -18,3 +18,22 @@ const side=byName['side-moderate'];
 assert.ok(Math.abs(side.nearSide[0])>2*Math.abs(side.oppositeSide[0]));
 assert.ok(Math.abs(side.roofCenter[0])<.20);
 console.log('Cage ordering, locality, moderate cabin and severe crush checks passed');
+
+// The frame moves under overload. Check the moving side boundary throughout
+// each impact and rebound, including the opposite side and the upper rail.
+const {Cage}=await import('../src/softbody.js');
+for(const side of [-1,1]){
+  const cage=new Cage(),base=cage.points.slice();
+  for(const speed of [5,10,15,25,35]){
+    cage.hit(side*1.02,.48,0,-side,0,speed);
+    for(let tick=0;tick<90;tick++){
+      cage.step(1/60);
+      for(let z=1;z<=3;z++)for(let y=0;y<2;y++){
+        const i=3*(side+1+3*(y+2*z));
+        const travel=side*(base[i]+cage.frameOffset[i]-cage.points[i]);
+        assert.ok(travel<=(y ? .121 : .181),'door penetrated the moving beam envelope');
+      }
+    }
+  }
+  assert.ok(Math.max(...cage.frameOffset.map(Math.abs))>.2);
+}

@@ -700,9 +700,9 @@
   },
   "working": {
     "kestrel": {
-      "vertices": 11404,
-      "triangles": 7904,
-      "deformVertices": 12912,
+      "vertices": 11548,
+      "triangles": 7976,
+      "deformVertices": 13128,
       "components": {
         "Air_plenum": 12,
         "Body_pillar": 48,
@@ -735,7 +735,7 @@
         "Hub_carrier": 272,
         "Ignition_lead": 96,
         "Inner_bulkhead": 24,
-        "Inner_door_tub": 24,
+        "Inner_door_tub": 48,
         "LED_rear_blade": 72,
         "Light_bezel": 24,
         "Live_rear_axle": 44,
@@ -756,7 +756,7 @@
         "Rim_dish": 368,
         "Rim_flange": 256,
         "Running_light": 4,
-        "Side_intrusion_bar": 48,
+        "Side_intrusion_bar": 96,
         "Sill_flash": 40,
         "Splitter": 12,
         "Spoiler_bracket": 24,
@@ -777,9 +777,9 @@
       }
     },
     "vector": {
-      "vertices": 11368,
-      "triangles": 7904,
-      "deformVertices": 12912,
+      "vertices": 11512,
+      "triangles": 7976,
+      "deformVertices": 13128,
       "components": {
         "Air_plenum": 12,
         "Body_pillar": 48,
@@ -812,7 +812,7 @@
         "Hub_carrier": 272,
         "Ignition_lead": 96,
         "Inner_bulkhead": 24,
-        "Inner_door_tub": 24,
+        "Inner_door_tub": 48,
         "LED_rear_blade": 72,
         "Light_bezel": 24,
         "Live_rear_axle": 44,
@@ -833,7 +833,7 @@
         "Rim_dish": 368,
         "Rim_flange": 256,
         "Running_light": 4,
-        "Side_intrusion_bar": 48,
+        "Side_intrusion_bar": 96,
         "Sill_flash": 40,
         "Splitter": 12,
         "Spoiler_bracket": 24,
@@ -854,9 +854,9 @@
       }
     },
     "hauler": {
-      "vertices": 11609,
-      "triangles": 8026,
-      "deformVertices": 13278,
+      "vertices": 11753,
+      "triangles": 8098,
+      "deformVertices": 13494,
       "components": {
         "Air_plenum": 12,
         "Bed_rib": 84,
@@ -890,7 +890,7 @@
         "Hub_carrier": 272,
         "Ignition_lead": 96,
         "Inner_bulkhead": 24,
-        "Inner_door_tub": 24,
+        "Inner_door_tub": 48,
         "LED_rear_blade": 72,
         "Light_bezel": 24,
         "Live_rear_axle": 44,
@@ -911,7 +911,7 @@
         "Rim_dish": 368,
         "Rim_flange": 256,
         "Running_light": 4,
-        "Side_intrusion_bar": 48,
+        "Side_intrusion_bar": 96,
         "Sill_flash": 40,
         "Splitter": 12,
         "Spoiler_bracket": 24,

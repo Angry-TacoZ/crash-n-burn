@@ -204,11 +204,13 @@ def make_car(kind):
     # Side skirts, cut wheel openings, exposed brake discs and pressed race rims.
     for side in (-1,1):
         door="doorL" if side>0 else "doorR"
-        # The tub stays behind the painted skin; its former top protruded
-        # above the door and produced a wide black stripe along the beltline.
-        box("Inner door tub",side*.89,.50,-.02,.08,.55,1.77,"Carbon")
-        for h in (.38,.64):
-            bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
+        # Carry the tub and intrusion beams on the reinforced frame. Split
+        # them at the center station so they follow a bent frame rail.
+        for direction in (-1,1):
+            box("Inner door tub",side*.675,.50,direction*.45,.07,.55,.90,"Carbon")["damageRole"]="structure"
+            for h in (.38,.64):
+                bar("Side intrusion bar",(side*.745,h,0),(side*.745,h+.022*direction,.87*direction),
+                    .033,"Steel")["damageRole"]="structure"
         # Interpolate the very same lower edge and shoulder as the fenders.
         # The stripe is part of the contour, so no floating plate or hidden wall.
         rows=[side_row(ring,side) for ring in door_rings]
