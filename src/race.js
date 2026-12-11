@@ -135,7 +135,7 @@ export class Race {
         pitch: 0,
         frontLoad: 0.51,
         surface: p,
-        cage: new Cage(),
+        cage: new Cage(spec.damage),
         lane: d,
         drivingLine: d,
         laneUntil: 0,

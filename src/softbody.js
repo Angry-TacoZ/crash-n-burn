@@ -118,7 +118,12 @@ function preserveVolume(p, reference, velocity) {
 }
 
 export class Cage {
-  constructor() {
+  constructor({ shellStiffness = 1, frameStiffness = 1, cabinStiffness = 1 } = {}) {
+    for (const scale of [shellStiffness, frameStiffness, cabinStiffness])
+      if (!Number.isFinite(scale) || scale <= 0) throw new RangeError("Invalid vehicle stiffness");
+    this.shellStiffness = shellStiffness;
+    this.frameStiffness = frameStiffness;
+    this.cabinStiffness = cabinStiffness;
     this.points = base.slice();
     this.rest = base.slice();
     this.velocity = new Float32Array(base.length);
@@ -135,7 +140,7 @@ export class Cage {
   }
   hit(x, y, z, dx, dz, speed, shellYield = 1.5) {
     // Sheet metal yields early; deeper intrusion meets the reinforced chassis.
-    const yieldSpeed = Math.max(0, speed - shellYield);
+    const yieldSpeed = Math.max(0, speed - shellYield) / this.shellStiffness;
     if (!yieldSpeed) return;
     const crush = Math.min(
       1.38,
@@ -148,7 +153,8 @@ export class Cage {
         (base[i + 1] - y) ** 2 +
         (base[i + 2] - z) ** 2;
       const weight = Math.exp(-dist / 1.55);
-      const localLoad = speed * Math.sqrt(weight);
+      const cabin = Math.abs(base[i + 2]) < 1.22;
+      const localLoad = speed * Math.sqrt(weight) / (cabin ? this.cabinStiffness : this.frameStiffness);
       const node = i / 3;
       // Repeated overloads weaken only the nearby rails. Small taps stay elastic.
       const resistance = 14 - 5 * this.frameFatigue[node];
@@ -171,9 +177,7 @@ export class Cage {
         frameBent = true;
       }
       const upper = base[i + 1] > 0.8,
-        cabin = Math.abs(base[i + 2]) < 1.22,
-        end = Math.abs(base[i + 2]) > 1.22,
-        buckle = (upper && end ? 0.28 : -0.03) * Math.min(1, crush);
+        buckle = (upper && !cabin ? 0.28 : -0.03) * Math.min(1, crush);
       for (let k = 0; k < 3; k++) {
         const dir = k === 0 ? dx : k === 1 ? buckle : dz;
         const indent = dir * crush * weight;
