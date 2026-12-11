@@ -2,7 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { carspecs } from "./circuits.js";
-import { panelSpecs } from "./panels.js";
+import { panelSpecs, setPanelMountPose } from "./panels.js";
 import { skinWeights } from "./softbody.js";
 import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare, fenderIndex } from "./panel-deformation.js";
 
@@ -416,6 +416,16 @@ export function makeVehicle(library, spec, color, number, accent) {
   let revision = 0,
     peak = 0;
   root.userData.measureDent = () => peak;
+  const mountedFatigue = {};
+  root.userData.updatePanelMounts = (car) => {
+    for (const key in car.panelLoad) {
+      const panel = panels.get(key);
+      const fatigue = car.panelLoad[key];
+      if (!fatigue || !panel || panel.parent !== root || fatigue === mountedFatigue[key]) continue;
+      setPanelMountPose(key, fatigue, panel.position, panel.quaternion);
+      mountedFatigue[key] = fatigue;
+    }
+  };
   root.userData.updateWheels = (spin, angle, car) => {
     wheels.forEach((wheel, i) => {
       if (wheel.parent !== root) return;

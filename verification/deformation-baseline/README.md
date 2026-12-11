@@ -68,3 +68,7 @@ Run node tools/hood-fold-check.mjs for front and rear corner locality, rigid-tra
 ## Door numbers on deformed skins
 
 The door decal renders the authored outer skin triangles through the same position attribute as the painted door. Its UVs use an isolated crop of the livery atlas, so the design follows the deformed panel and stays with it after detachment. Legacy assets without the named procedural skin retain the previous decal path. The matching corner views show both doors retain readable numbers in the cases that previously clipped the decal. The door-detachment fixture checks both sides on all three cars and confirms the damaged left door carries its livery into the debris scene.
+
+## Loosened mounts
+
+Repeated subthreshold loads now tip the hood, bumper covers and doors around their mounts before separation. The panel and released rigid body share the same transform. Wheel fatigue, collision thresholds and impulses stay in the chassis frame. The mount check exercises 15 combinations on a pitched and rolled chassis. Its pictures isolate fastener movement using equal artificial loads, with no cage deformation. Full wall and pileup fixtures exercise the normal contact path separately.
