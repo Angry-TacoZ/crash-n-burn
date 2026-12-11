@@ -26,6 +26,7 @@ try {
         return decal?.geometry.attributes.position===panel.children[0].geometry.attributes.position &&
           decal.geometry.drawRange.count>6;
       });
+      c.scuffs=[{x:1,z:0,side:true,width:.6,strength:.7,missing:new Set()}];
       c.cage.hit(1,.48,1.6,-.7,-.7,16);
       for(let tick=0;tick<90;tick++) c.cage.step(1/60);
       view.render(1);
@@ -34,6 +35,8 @@ try {
       c.lostParts.add('doorL');race.debris.push(part);view.render(1);
       const attachedToDebris=door.parent===view.activeScene;
       const decal=door.getObjectByName('door-skin-decal');
+      const rub=door.getObjectByName('paint-rub');
+      const carriesRub=rub?.geometry.attributes.position===door.children[0].geometry.attributes.position;
       const containsDecal=decal?.geometry.attributes.position===door.children[0].geometry.attributes.position;
       // Same fixed turntable view as the intact comparison.
       const show=view.showcar;view.garage.remove(show);view.garage.add(model);
@@ -41,9 +44,9 @@ try {
       view.camera.fov=33;view.camera.position.set(8,1.65,0);view.camera.lookAt(0,.65,0);
       view.camera.updateProjectionMatrix();view.renderer.render(view.garage,view.camera);
       window.cleanupDoorView=()=>{view.activeScene.add(model);view.garage.add(show);view.leave();race.dispose();};
-      return {attachedToDebris,containsDecal,decalsShareSkin};
+      return {attachedToDebris,containsDecal,decalsShareSkin,carriesRub};
     },i);
-    assert.ok(result.attachedToDebris&&result.containsDecal&&result.decalsShareSkin,`${name}: ${JSON.stringify(result)}`);
+    assert.ok(result.carriesRub&&result.attachedToDebris&&result.containsDecal&&result.decalsShareSkin,`${name}: ${JSON.stringify(result)}`);
     await page.screenshot({path:`${out}/${name}-detached.png`});
     await page.evaluate(()=>window.cleanupDoorView());results.push({name,...result});
   }

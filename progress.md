@@ -45,3 +45,6 @@ December 11: door numbers now render directly on the deformed skin triangles. In
 
 ## Flush side panels
 Replaced the recessed body strip and separate outer plates with removable sections of the same stamped side profile. The fenders share each seam vertex, including the sill and accent. Split quarter stripes at the rear seam. Rebuilt the editable library, three GLBs and detached hulls. Door-fit and door-detachment checks passed on all three vehicles. Matched garage captures in verification/car-graphics-polish/door-fit compare 26dc3a7 against the new geometry. GLB triangles changed from 7932/7932/8054 to 7904/7904/8026.
+
+## Contact wear and side intrusion
+PR #1 now has localized paint transfer before sheet metal yields. Fixed the 5 m/s door-through-tub defect seen in the same fixture using segmented frame-mounted supports and a moving intrusion boundary. The generated cars measure 7976/7976/8098 triangles. The controlled sliding test, direct hits, detachment, door fit, progressive mount, cage, structural roles, hood and tail hull, wall and pileup checks passed.

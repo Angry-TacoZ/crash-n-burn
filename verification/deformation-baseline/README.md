@@ -72,3 +72,9 @@ The door decal renders the authored outer skin triangles through the same positi
 ## Loosened mounts
 
 Repeated subthreshold loads now tip the hood, bumper covers and doors around their mounts before separation. The panel and released rigid body share the same transform. Wheel fatigue, collision thresholds and impulses stay in the chassis frame. The mount check exercises 15 combinations on a pitched and rolled chassis. Its pictures isolate fastener movement using equal artificial loads, with no cage deformation. Full wall and pileup fixtures exercise the normal contact path separately.
+
+## Cosmetic contact before panel yield
+
+Run node tools/paint-scuff-check.mjs against the local Vite server on port 5175. The fixture places two Rapier cars 2.066 m apart on the road course, with a stationary player and eight physics steps. Other cars have disabled colliders. The garage camera shows the player's resulting positions, marks and livery. The 0.2 m/s touch leaves no mark, the 0.55 m/s contact with 6 m/s sliding leaves two streaks, the 1.25 m/s direct contact leaves one, and only the 5 m/s hit dents the door. All three models passed. See scuffs/results.json and the matching pictures. The earlier 5 m/s Kestrel image shows the tub and bars that protruded before the frame-relative side constraint.
+
+Marks use existing painted triangles and a shared streak texture, with up to six distinct contact locations per car. Nearby events within 36 cm share the existing mark. They add transparent draws only after contact. The generated paint and accent regions are eligible. Arbitrary textured materials without those roles do not receive this effect. The door detachment fixture checks the patch still shares the released door position buffer. A scuff has no effect on handling, structural fatigue, impact counts or separation.

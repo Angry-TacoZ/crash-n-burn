@@ -272,6 +272,7 @@ export class View {
         obj.updateMatrix();
         obj.userData.updateDamage(c.cage, c.releasedOffsets);
         obj.userData.updatePanelMounts(c);
+        if (c.scuffs) obj.userData.updateScuffs(c.scuffs);
         obj.userData.updateWheels(c.wheelSpin, c.wheelAngle, c);
         for (const key of c.lostParts) {
           const mesh = obj.userData.panels.get(key);

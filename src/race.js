@@ -606,9 +606,19 @@ export class Race {
         ((cb?.x ?? point.x) - (ca?.x ?? point.x)) * n.x +
         ((cb?.z ?? point.z) - (ca?.z ?? point.z)) * n.z;
       const closing = Math.sign(towardB) * (normalSpeed(ca) - normalSpeed(cb));
-      if (closing < 0.7) return;
-      this.contacts++;
-      if (!ca || !cb) this.wallHits++;
+      // A loaded sliding contact can rub paint off below the dent threshold.
+      // Keep this independent of impact counters and structural cooldowns.
+      const tangent = (car) => car
+        ? (car.incoming.x + car.incomingYaw * (point.z - car.z)) * n.z -
+          (car.incoming.z - car.incomingYaw * (point.x - car.x)) * n.x
+        : 0;
+      const slip = Math.abs(tangent(ca) - tangent(cb));
+      const impact = closing >= 0.7;
+      if (!impact && (closing < -0.1 || slip < 1.5)) return;
+      if (impact) {
+        this.contacts++;
+        if (!ca || !cb) this.wallHits++;
+      }
       for (const c of [ca, cb]) {
         if (!c) continue;
         const dx = point.x - c.x,
@@ -617,6 +627,14 @@ export class Race {
           sn = Math.sin(c.yaw);
         const x = dx * cs - dz * sn,
           z = dx * sn + dz * cs;
+        const marks = (c.scuffs ??= []);
+        if (marks.length < 6 && !marks.some(m => Math.hypot(m.x-x, m.z-z) < .36)) {
+          const side = Math.abs(n.x * cs - n.z * sn) > Math.abs(n.x * sn + n.z * cs);
+          marks.push({x, z, side, width: .45 + Math.min(.65, slip * .04),
+            strength: Math.min(1, .48 + closing * .11 + slip * .025),
+            missing: new Set(c.lostParts)});
+        }
+        if (!impact) continue;
         const sign = dx * n.x + dz * n.z >= 0 ? -1 : 1;
         const key = struckPanel(x, z);
         if (this.time - (c.hitTimes?.[key] ?? -5) < 0.18) continue;

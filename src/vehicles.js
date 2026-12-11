@@ -328,6 +328,75 @@ function doorSkinDecal(position, part, material) {
   decal.name = "door-skin-decal";
   return decal;
 }
+// Shared streaks of transferred rubber, scraped paint and exposed primer.
+let scuffMaterial;
+function paintRub() {
+  if (scuffMaterial) return scuffMaterial;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  for (let i = 0; i < 32; i++) {
+    const x = 5 + (i * 53) % 131, y = 8 + (i * 17) % 48;
+    ctx.fillStyle = ["#29272cc0", "#cebfaeaa", "#535154bd", "#ede5dcaa"][i % 4];
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + 50 + (i * 31) % 65, y - 5);
+    ctx.lineTo(x + 17, y + 1 + i % 4);
+    ctx.fill();
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  scuffMaterial = new T.MeshBasicMaterial({
+    map, transparent: true, depthWrite: false, vertexColors: true,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    side: T.DoubleSide, forceSinglePass: true,
+  });
+  return scuffMaterial;
+}
+
+// Reuse the painted triangles' live positions. Limit the draw to triangles
+// crossing the contact patch, even on a coarse door with widely spaced vertices.
+function addRub(surface, mark) {
+  const {key, base, mesh, scuff} = surface;
+  const [cx, cy, cz] = panelSpecs[key]?.center ?? [0, 0, 0];
+  const {x, z, side, width, strength} = mark;
+  const indices = [];
+  for (let i = 0; i < scuff.length; i += 3) {
+    if (!scuff[i]) continue;
+    let left = Infinity, right = -Infinity, low = Infinity, high = -Infinity, depth = Infinity;
+    for (let j = i * 3; j < i * 3 + 9; j += 3) {
+      const dx = base[j] + cx - x, dz = base[j+2] + cz - z;
+      const u = side ? dz : dx, h = base[j+1] + cy;
+      left = Math.min(left, u);
+      right = Math.max(right, u);
+      low = Math.min(low, h);
+      high = Math.max(high, h);
+      depth = Math.min(depth, Math.abs(side ? dx : dz));
+    }
+    if (depth < .26 && left < width/2 && right > -width/2 && low < .65 && high > .43)
+      indices.push(i, i+1, i+2);
+  }
+  if (!indices.length) return;
+  const geometry = new T.BufferGeometry();
+  const uv = new T.BufferAttribute(new Float32Array(scuff.length * 2), 2);
+  const color = new T.Uint8BufferAttribute(new Uint8Array(scuff.length * 4), 4, true);
+  for (const i of indices) {
+    const u = side ? base[i*3+2]+cz-z : base[i*3]+cx-x;
+    uv.setXY(i, .5 + u/width, .5 + (base[i*3+1]+cy-.54)/.22);
+    color.setXYZW(i, 1, 1, 1, strength);
+  }
+  geometry.setIndex(indices);
+  geometry.setAttribute("position", mesh.geometry.attributes.position);
+  geometry.setAttribute("uv", uv);
+  geometry.setAttribute("color", color);
+  const patch = new T.Mesh(geometry, paintRub());
+  patch.name = "paint-rub";
+  patch.renderOrder = 1;
+  mesh.add(patch);
+  return geometry;
+}
+
 export function makeVehicle(library, spec, color, number, accent) {
   const root = new T.Group(),
     wheels = [],
@@ -416,6 +485,18 @@ export function makeVehicle(library, spec, color, number, accent) {
   let revision = 0,
     peak = 0;
   root.userData.measureDent = () => peak;
+  const rubs = [];
+  let appliedMarks = 0;
+  root.userData.updateScuffs = (marks) => {
+    while (appliedMarks < marks.length) {
+      const mark = marks[appliedMarks++];
+      for (const surface of surfaces) {
+        if (!surface.mesh || mark.missing.has(surface.key) || surface.mesh.parent.parent !== root) continue;
+        const patch = addRub(surface, mark);
+        if (patch) rubs.push(patch);
+      }
+    }
+  };
   const mountedFatigue = {};
   root.userData.updatePanelMounts = (car) => {
     for (const key in car.panelLoad) {
@@ -529,6 +610,7 @@ export function makeVehicle(library, spec, color, number, accent) {
     frameRevision = cage.frameRevision;
   };
   root.userData.dispose = () => {
+    for (const g of rubs) g.dispose();
     for (const g of doorDecals) g.dispose();
     for (const { g } of surfaces) g.dispose();
     for (const panel of panels.values()) panel.removeFromParent();
