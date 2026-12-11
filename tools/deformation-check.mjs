@@ -37,3 +37,19 @@ for(const side of [-1,1]){
   }
   assert.ok(Math.max(...cage.frameOffset.map(Math.abs))>.2);
 }
+
+// Sustained loads reach a travel stop. Do not keep rebuilding all the
+// frame-mounted meshes, but do invalidate them when a fresh rail bends.
+const loaded = new Cage();
+let movements = 0;
+for (let tick = 0; tick < 110; tick++) {
+  const previous = loaded.frameOffset.slice();
+  loaded.hit(1, .56, 0, -1, 0, 14);
+  loaded.step(1/60);
+  if (previous.some((v, i) => v !== loaded.frameOffset[i])) movements++;
+  assert.equal(loaded.frameRevision, movements);
+}
+assert.ok(movements > 0 && movements < 55);
+loaded.hit(0, .5, -2.2, 0, 1, 30);
+assert.equal(loaded.frameRevision, movements + 1);
+console.log('Repeated hits produced', movements, 'distinct frame updates in 110 ticks');

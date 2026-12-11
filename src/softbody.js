@@ -203,9 +203,15 @@ export class Cage {
       const candidate = this.forces;
       for (let i = 0; i < base.length; i++) candidate[i] = base[i] + this.frameOffset[i];
       preserveVolume(candidate, this.frame);
-      this.frame.set(candidate);
+      // A loaded rail may already be at its travel limit. Only invalidate
+      // frame-bound geometry and suspension anchors when a node actually moves.
+      for (let i = 0; i < base.length; i++) {
+        if (candidate[i] === this.frame[i]) continue;
+        this.frameRevision++;
+        this.frame.set(candidate);
+        break;
+      }
       for (let i = 0; i < base.length; i++) this.frameOffset[i] = this.frame[i] - base[i];
-      this.frameRevision++;
     }
     constrain(this.rest, this.frameOffset);
     preserveVolume(this.rest, this.frame);
