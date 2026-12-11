@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { carspecs } from "./circuits.js";
 import { panelSpecs } from "./panels.js";
 import { skinWeights } from "./softbody.js";
-import { hoodCompression, hoodFold } from "./panel-deformation.js";
+import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold } from "./panel-deformation.js";
 
 const styles = {
   TeamPaint: "#ffffff",
@@ -407,7 +407,8 @@ export function makeVehicle(library, spec, color, number, accent) {
         framePart
           ? cage.frameOffset
           : (releasedOffsets?.get(key) ?? cage.offset);
-      const compression = key === "hood" ? hoodCompression(displacement) : 0;
+      const compression = key === "hood" ? hoodCompression(displacement)
+        : key === "tail" ? rearDeckCompression(displacement) : 0;
       if (panels.has(key) && panels.get(key).parent !== root) continue;
       const pos = g.attributes.position.array,
         colors = g.attributes.color?.array;
@@ -424,7 +425,13 @@ export function makeVehicle(library, spec, color, number, accent) {
         }
         const k = i * 3;
         pos[k] = base[k] + x;
-        const fold = key === "hood" ? hoodFold(base[k + 2] + panelSpecs.hood.center[2], compression) : 0;
+        let fold = 0;
+        if (compression > 0) {
+          const center = panelSpecs[key].center;
+          const sourceZ = base[k + 2] + center[2];
+          fold = key === "hood" ? hoodFold(sourceZ, compression)
+            : rearDeckFold(base[k + 1] + center[1], sourceZ, compression);
+        }
         pos[k + 1] = base[k + 1] + y + fold;
         pos[k + 2] = base[k + 2] + z;
         const dent = Math.max(Math.abs(x), Math.abs(y + fold), Math.abs(z));

@@ -1,0 +1,33 @@
+{
+  "contacts": 24,
+  "cars": [
+    {
+      "damage": 0.2066553306023515,
+      "lostParts": [
+        "tail"
+      ]
+    },
+    {
+      "damage": 0.31354492918882015,
+      "lostParts": [
+        "nose"
+      ]
+    },
+    {
+      "damage": 0.1706513274506139,
+      "lostParts": []
+    },
+    {
+      "damage": 0.09887445115647035,
+      "lostParts": []
+    },
+    {
+      "damage": 0.053958305282199526,
+      "lostParts": []
+    },
+    {
+      "damage": 0.018845582989874394,
+      "lostParts": []
+    }
+  ]
+}
