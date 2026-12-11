@@ -122,7 +122,8 @@ def make_car(kind):
     deck = [(tail,height-.08),(-1.75,height+.015),(-.8,height+.02),(.7,height+.06),
             (1.48,height+.02),(2.02,height-.015),(nose,height-(.04 if truck else .16))]
     cut_front, cut_rear = 1.91, -1.96
-    zs = set(z for z,_ in keys+deck) | {cut_front,cut_rear,-.91,.90,.94}
+    door_rear, door_front = -.91, .90
+    zs = set(z for z,_ in keys+deck) | {cut_front,cut_rear,door_rear,door_front,.94}
     # Wheel arches already contribute dense longitudinal samples.
     zs.update(z for i in range(13) for z in [tail+(nose-tail)*i/12]
               if all(abs(z-wz)>.426 for wz in wheel_z))
@@ -138,20 +139,43 @@ def make_car(kind):
                            (-w+.025,top-.035),(-w+.065,top),(-w*.69,top+.032),
                            (0,top+.05),(w*.69,top+.032),(w-.065,top),(w-.025,top-.035),
                            (w,shoulder),(w-.035,arch),(.72,.125)]])
-    core=[]
-    for ring in sections:
-        z=ring[0][2]
-        if cut_rear<=z<=cut_front:
-            core.append([(x*.83 if -.92<=z<=.91 and i in (1,2,10,11) else x,h,z)
-                         for i,(x,h,z) in enumerate(ring)])
+    core=[r for r in sections if cut_rear<=r[0][2]<=cut_front]
+    door_rings=[r for r in core if door_rear<=r[0][2]<=door_front]
+    def side_row(ring,side):
+        bottom,shoulder=(11,10) if side>0 else (1,2)
+        x0,y0,z=ring[bottom]
+        x1,y1,_=ring[shoulder]
+        return [(x0+(x1-x0)*(h-y0)/(y1-y0),h,z)
+                for h in (y0,.195,.265,(.265+y1)/2,y1)]
+
+    shell_verts=[v for r in core for v in r]
     shell_faces=[]
     for j in range(len(core)-1):
         for i in range(13):
+            # The removable skin owns this part of the side, right up to the shoulder.
+            if i in (1,10) and door_rear<=core[j][0][2]<door_front:
+                continue
             if core[j][0][2]>=.94 and 4<=i<=7:
                 continue
             a,b=j*13+i,j*13+(i+1)%13
-            shell_faces.append((a,b,b+13,a+13))
-    part("Stamped bodywork",[v for r in core for v in r],shell_faces,"TeamPaint")
+            # Match intermediate seam vertices too. A straight fender edge
+            # would otherwise open a crack when the door edge bends.
+            if i in (1,10) and (core[j+1][0][2]==door_rear or core[j][0][2]==door_front):
+                front=core[j][0][2]==door_front
+                row=side_row(core[j if front else j+1],1 if i==10 else -1)
+                start=len(shell_verts)
+                shell_verts.extend(row[1:-1])
+                edge=[a,b] if front else [b+13,a+13]
+                mids=list(range(start,start+3))
+                if front==(i==10):
+                    mids.reverse()
+                chain=[edge[0],*mids,edge[1]]
+                other=[b+13,a+13] if front else [a,b]
+                shell_faces.extend((other[1],u,v) for u,v in zip(chain,chain[1:]))
+                shell_faces.append((other[1],edge[1],other[0]))
+            else:
+                shell_faces.append((a,b,b+13,a+13))
+    part("Stamped bodywork",shell_verts,shell_faces,"TeamPaint")
     bonnet=[r[4:9] for r in core if r[0][2]>=.94]
     hood_faces=[(j*5+i,j*5+i+1,j*5+i+6,j*5+i+5) for j in range(len(bonnet)-1) for i in range(4)]
     part("Stamped hood",[v for r in bonnet for v in r],hood_faces,"TeamPaint")["panel"]="hood"
@@ -185,26 +209,17 @@ def make_car(kind):
         box("Inner door tub",side*.89,.50,-.02,.08,.55,1.77,"Carbon")
         for h in (.38,.64):
             bar("Side intrusion bar",(side*.947,h,-.87),(side*.947,h+.045,.82),.033,"Steel")
-        # Crown the detachable skin into the adjacent fenders. A small inset at
-        # its perimeter reads as a panel seam while exposing the tub on release.
-        heights=[0,.12,.35,.65,.88,1]
-        # Leave a narrow gap inside the adjoining fender boundaries so the
-        # deformable meshes do not overlap and flicker at the front seam.
-        lengths=[-.89,-.83,-.55,-.02,.51,.81,.87]
-        verts=[]
-        for t in heights:
-            for z in lengths:
-                top=profile(z,deck)-.085
-                h=.225+(top-.225)*t
-                w=profile(z,keys)
-                crown=.004*math.sin(math.pi*t)*math.sin(math.pi*(z+.89)/1.76)
-                verts.append((side*(w-.035+.035*t+crown),h,z))
-        faces=[(j*len(lengths)+i,j*len(lengths)+i+1,
-                (j+1)*len(lengths)+i+1,(j+1)*len(lengths)+i)
-               for j in range(len(heights)-1) for i in range(len(lengths)-1)]
-        part("Door race skin",verts,faces,"TeamPaint")["panel"]=door
-        box("Composite sill",side*.96,.145,-.02,.09,.075,1.94,"Carbon")["panel"]=door
-        box("Sill flash",side*1.01,.23,-.02,.012,.07,1.93,"Accent")["panel"]=door
+        # Interpolate the very same lower edge and shoulder as the fenders.
+        # The stripe is part of the contour, so no floating plate or hidden wall.
+        rows=[side_row(ring,side) for ring in door_rings]
+        for name,finish,levels in [("Door race skin","TeamPaint",[2,3]),
+                                   ("Sill flash","Accent",[1]),
+                                   ("Composite sill","Carbon",[0])]:
+            verts=[v for row in rows for v in row[min(levels):max(levels)+2]]
+            n=len(levels)+1
+            faces=[(a,a+n,a+n+1,a+1) for j in range(len(rows)-1)
+                   for i in range(n-1) for a in [j*n+i]]
+            part(name,verts,faces,finish)["panel"]=door
         for wz in wheel_z:
             # A narrow facet rolls the painted edge into the wheel opening.
             lip=[]
@@ -277,11 +292,27 @@ def make_car(kind):
             xx=side*(.943-.187*t)
             hh=base+(roof-base)*t
             bar("Window net cross strap",(xx,hh,roofback+.10),(xx,hh,roofback+.74),.013,"Carbon")
-        # Long diagonal livery on both rear quarters.
+        # Cut the diagonal livery at the door seam so it leaves with its panel.
         for j in range(3):
-            z = -.85-j*.17
-            part("Quarter stripe",[(side*(profile(z,keys)+.006),.78,z),(side*(profile(z-.10,keys)+.006),.78,z-.10),
-                (side*(profile(z+.09,keys)+.008),.54,z+.09),(side*(profile(z+.19,keys)+.008),.54,z+.19)],[(0,1,2,3)],"Accent")
+            z=-.85-j*.17
+            stripe=[(z,.75),(z-.10,.75),(z+.09,.54),(z+.19,.54)]
+            for direction in (-1,1):
+                poly=[]
+                for (u,h),(v,k) in zip(stripe,stripe[1:]+stripe[:1]):
+                    if direction*(u-door_rear)>=0:
+                        poly.append((u,h))
+                    if (u-door_rear)*(v-door_rear)<0:
+                        poly.append((door_rear,h+(k-h)*(door_rear-u)/(v-u)))
+                if len(poly)<3:
+                    continue
+                def stripe_point(u,h):
+                    w=profile(u,keys)
+                    t=(h-.12)/(profile(u,deck)-.085-.12)
+                    return (side*(w-.035*(1-t)+.004),h,u)
+                mark=part("Quarter stripe",[stripe_point(u,h) for u,h in poly],
+                          [tuple(range(len(poly)))],"Accent")
+                if direction>0:
+                    mark["panel"]="doorL" if side>0 else "doorR"
     # Front fascia with individually modelled intakes, lights, splitter and hood vents.
     # Tapered fascia and splitter follow the narrowed nose instead of extending
     # rectangular trim beyond the painted bumper.

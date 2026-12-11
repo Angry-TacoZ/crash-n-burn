@@ -42,3 +42,6 @@ December 7 pileup controls: disabling debris yields matching 13-contact results 
 December 11: implemented a rear deck fold driven by compression between the deck hinge and rear edge. Verified front and rear rendered and hull point agreement on three cars and added the historical paired six-car recordings.
 December 11: added localized wheel arch flaring shared by the renderer and detached hulls. Precomputed arch weights and measured a 43-car synthetic hit workload. Corner screenshots show door-number clipping still needs correction.
 December 11: door numbers now render directly on the deformed skin triangles. Inspected front and rear corner views and verified both sides and damaged door detachment on all three cars.
+
+## Flush side panels
+Replaced the recessed body strip and separate outer plates with removable sections of the same stamped side profile. The fenders share each seam vertex, including the sill and accent. Split quarter stripes at the rear seam. Rebuilt the editable library, three GLBs and detached hulls. Door-fit and door-detachment checks passed on all three vehicles. Matched garage captures in verification/car-graphics-polish/door-fit compare 26dc3a7 against the new geometry. GLB triangles changed from 7932/7932/8054 to 7904/7904/8026.
