@@ -82,3 +82,15 @@ Marks use existing painted triangles and a shared streak texture, with up to six
 ## Cell volume under repeated corner impacts
 
 Run node tools/cage-volume-check.mjs. The fixed seed generates 100 cars with 16 angled hits each, then samples every corner of every cell through 20 solver steps per impact. At b7ca2df the minimum signed corner determinants were -0.194 in the frame, -1.547 in the permanent shell and -1.791 during movement. The revised minima are 0.1100, 0.1105 and 0.1100 respectively. These are game-unit volume measures. The runtime checks all 64 edge combinations in each cell, including combinations that do not correspond to a corner. The test independently samples the eight corners. Local relaxation uses the prior frame, the current frame and the permanent shell as successive references. Eight unsuccessful passes fall back to the validated underlying layer. This guards the lattice and cannot guarantee every triangle in a folded panel stays clear of every mechanical part.
+
+## Full-field performance at 838da70
+
+Run `node tools/field-performance.mjs http://127.0.0.1:5175 verification/deformation-baseline/field-performance.json`. The tool loads the optimized baseline 9d8a9ba and the current checkout with their respective source, hulls and GLBs. Use a clean checkout and start Vite first. The JSON includes 180 raw samples per scenario in milliseconds ordered by frame interval, simulation and render CPU time. These are single Chromium runs on an RTX 4090, 1000 × 700, after 25 warm-up renders. They do not isolate GPU time.
+
+| 43-car road course | Baseline frame median / P95 | Candidate frame median / P95 | Baseline render CPU median / P95 | Candidate render CPU median / P95 |
+| --- | --- | --- | --- | --- |
+| Green start | 16.7 / 16.8 | 16.7 / 16.8 | 3.8 / 11.4 | 4.1 / 10.9 |
+| Two-lane pileup | 16.7 / 16.8 | 16.7 / 16.8 | 6.4 / 9.6 | 7.3 / 9.6 |
+| All cars struck every tick | 33.4 / 50.1 | 49.9 / 50.1 | 35.1 / 36.4 | 40.7 / 41.8 |
+
+The pileup places two stopped cars ahead of 41 approaching at 20 m/s. Both runs shed four parts. Sixteen baseline cars and twenty candidate cars took damage. The last scenario adds a 14 m/s side hit to every vehicle on every tick. It shows a material frame-time regression under continuous full-field deformation. Typical and pileup frame timings did not show this regression in these samples. Further profiling and lower-end hardware measurements remain open.

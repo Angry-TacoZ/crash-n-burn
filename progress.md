@@ -48,3 +48,6 @@ Replaced the recessed body strip and separate outer plates with removable sectio
 
 ## Contact wear and side intrusion
 PR #1 now has localized paint transfer before sheet metal yields. Fixed the 5 m/s door-through-tub defect seen in the same fixture using segmented frame-mounted supports and a moving intrusion boundary. The generated cars measure 7976/7976/8098 triangles. The controlled sliding test, direct hits, detachment, door fit, progressive mount, cage, structural roles, hood and tail hull, wall and pileup checks passed.
+
+## Structural safeguards and field benchmark
+Seeded repeated-angle testing reproduced negative signed cell determinants in frame, rest and animated nodes. Guard all trilinear cells and retest all three layers. Test optional per-vehicle stiffness and recheck the separate imported model locally. Full-field paired performance at 838da70 is recorded in verification/deformation-baseline. The maximum-load case regressed while race and pileup median frame times held steady.
