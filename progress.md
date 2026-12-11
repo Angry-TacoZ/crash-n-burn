@@ -51,3 +51,6 @@ PR #1 now has localized paint transfer before sheet metal yields. Fixed the 5 m/
 
 ## Structural safeguards and field benchmark
 Seeded repeated-angle testing reproduced negative signed cell determinants in frame, rest and animated nodes. Guard all trilinear cells and retest all three layers. Test optional per-vehicle stiffness and recheck the separate imported model locally. Full-field paired performance at 838da70 is recorded in verification/deformation-baseline. The maximum-load case regressed while race and pileup median frame times held steady.
+
+## Frame cache and steering clearance checkpoint
+Repeated full-field hits now measure 33.3 ms median against 33.4 ms baseline at b641c02. The following asset change opens the wheel wells and moves intersecting floor and rail geometry inboard. Run node tools/wheel-clearance-check.mjs to bound every steering and spin angle with an enclosing sphere. All 12 undamaged wheel assemblies had approximately 17 mm clearance to non-suspension geometry. This excludes the hub, brake and suspension assembly and does not test deformed cars. Build, door fit and hood/tail hull checks passed. The full race and review results at 4c50ace predate this checkpoint.

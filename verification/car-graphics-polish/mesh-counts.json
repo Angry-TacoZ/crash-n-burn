@@ -700,9 +700,9 @@
   },
   "working": {
     "kestrel": {
-      "vertices": 11548,
-      "triangles": 7976,
-      "deformVertices": 13128,
+      "vertices": 11474,
+      "triangles": 7950,
+      "deformVertices": 13050,
       "components": {
         "Air_plenum": 12,
         "Body_pillar": 48,
@@ -761,7 +761,7 @@
         "Splitter": 12,
         "Spoiler_bracket": 24,
         "Spoiler_endplate": 24,
-        "Stamped_bodywork": 1058,
+        "Stamped_bodywork": 1032,
         "Stamped_hood": 136,
         "Tail_diagonal": 24,
         "Tail_lamp": 24,
@@ -777,9 +777,9 @@
       }
     },
     "vector": {
-      "vertices": 11512,
-      "triangles": 7976,
-      "deformVertices": 13128,
+      "vertices": 11438,
+      "triangles": 7950,
+      "deformVertices": 13050,
       "components": {
         "Air_plenum": 12,
         "Body_pillar": 48,
@@ -838,7 +838,7 @@
         "Splitter": 12,
         "Spoiler_bracket": 24,
         "Spoiler_endplate": 24,
-        "Stamped_bodywork": 1058,
+        "Stamped_bodywork": 1032,
         "Stamped_hood": 136,
         "Tail_diagonal": 24,
         "Tail_lamp": 24,
@@ -854,9 +854,9 @@
       }
     },
     "hauler": {
-      "vertices": 11753,
-      "triangles": 8098,
-      "deformVertices": 13494,
+      "vertices": 11671,
+      "triangles": 8074,
+      "deformVertices": 13422,
       "components": {
         "Air_plenum": 12,
         "Bed_rib": 84,
@@ -916,7 +916,7 @@
         "Splitter": 12,
         "Spoiler_bracket": 24,
         "Spoiler_endplate": 24,
-        "Stamped_bodywork": 1032,
+        "Stamped_bodywork": 1008,
         "Stamped_hood": 136,
         "Tail_diagonal": 24,
         "Tail_lamp": 24,

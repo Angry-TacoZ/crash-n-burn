@@ -84,7 +84,7 @@ def running_gear(wheel_z):
     rear, front = wheel_z
     first = set(collection.objects)
     for side in (-1, 1):
-        x = side*.61
+        x = side*.48
         box("Box section frame rail",x,.27,.12,.14,.17,3.58,"Steel")
         bar("Rear frame kickup",(x,.27,-1.02),(x,.53,-1.53),.081,"Steel")
         box("Rear frame extension",x,.53,-1.79,.14,.14,.56,"Steel")
@@ -100,7 +100,7 @@ def running_gear(wheel_z):
                 bar("Front control arm",(x,h,front+dz),(side*.855,h,front),.034,"Steel")
         box("Front upright",side*.855,.38,front,.09,.27,.10,"Rim")
     for z in (-2.03,.05,front):
-        box("Chassis crossmember",0,.53 if z < -2 else .29,z,1.28,.12,.13,"Steel")
+        box("Chassis crossmember",0,.53 if z < -2 else .29,z,1.08,.12,.13,"Steel")
     axle("Live rear axle",0,.36,rear,[(-.89,.075),(.89,.075)],"Steel",12)
     axle("Differential housing",0,.36,rear,
          [(-.24,.08),(-.15,.156),(-.075,.178),(.10,.178),(.21,.086)],"Rim",12)["damageRole"]="mechanical"
@@ -135,10 +135,10 @@ def make_car(kind):
         arch = max([.12]+[.355+math.sqrt(max(0,.425**2-(z-wz)**2)) for wz in wheel_z if abs(z-wz)<=.426])
         shoulder = max(arch+.019,top-.085)
         # Crown the hood and roll the shoulder into the sides with a few broad facets.
-        sections.append([(x,h,z) for x,h in [(-.72,.125),(-w+.035,arch),(-w,shoulder),
+        sections.append([(x,h,z) for x,h in [(-.54,arch),(-w+.035,arch),(-w,shoulder),
                            (-w+.025,top-.035),(-w+.065,top),(-w*.69,top+.032),
                            (0,top+.05),(w*.69,top+.032),(w-.065,top),(w-.025,top-.035),
-                           (w,shoulder),(w-.035,arch),(.72,.125)]])
+                           (w,shoulder),(w-.035,arch),(.54,arch)]])
     core=[r for r in sections if cut_rear<=r[0][2]<=cut_front]
     door_rings=[r for r in core if door_rear<=r[0][2]<=door_front]
     def side_row(ring,side):
@@ -149,9 +149,18 @@ def make_car(kind):
                 for h in (y0,.195,.265,(.265+y1)/2,y1)]
 
     shell_verts=[v for r in core for v in r]
-    shell_faces=[]
+    # Run the inner returns across the arch instead of through the tire.
+    # The flat floor stays inboard with vertical walls up to the returns.
+    floor=len(shell_verts)
+    shell_verts.extend((x,.12,r[0][2]) for r in (core[0],core[-1]) for x in (-.54,.54))
+    shell_faces=[(floor,floor+1,floor+3,floor+2)]
+    for wz in wheel_z:
+        well=[j for j,r in enumerate(core) if abs(r[0][2]-wz)<=.426]
+        for edge in (0,12):
+            wall=[13*j+edge for j in range(well[0]-1,well[-1]+2)]
+            shell_faces.append(tuple(wall))
     for j in range(len(core)-1):
-        for i in range(13):
+        for i in range(12):
             # The removable skin owns this part of the side, right up to the shoulder.
             if i in (1,10) and door_rear<=core[j][0][2]<door_front:
                 continue
@@ -181,17 +190,17 @@ def make_car(kind):
     part("Stamped hood",[v for r in bonnet for v in r],hood_faces,"TeamPaint")["panel"]="hood"
     for xx in (-.48,.48):
         bar("Hood underside rib",(xx,profile(1.0,deck),1.0),(-xx,profile(1.85,deck),1.85),.023,"Steel")["panel"]="hood"
-    box("Engine bay floor",0,.225,1.38,1.65,.07,1.37,"Carbon")
+    box("Engine bay floor",0,.225,1.38,1.08,.07,1.37,"Carbon")
     box("V8 block",0,.46,1.34,.62,.34,.74,"Rim")["damageRole"]="mechanical"
     box("Air plenum",0,.718,1.32,.39,.14,.50,"Carbon")["damageRole"]="mechanical"
     for side in (-1,1):
         box("Valve cover",side*.31,.61,1.34,.19,.12,.68,"Steel")["damageRole"]="mechanical"
         for j in range(4):
             z=1.08+j*.16
-            bar("Header primary",(side*.40,.55,z),(side*.58,.33,z-.08),.036,"Steel")
+            bar("Header primary",(side*.40,.55,z),(side*.50,.33,z-.08),.036,"Steel")
             bar("Ignition lead",(side*.24,.68,z),(side*.39,.60,z+.06),.012,"Amber")
-        bar("Front frame rail",(side*.65,.25,.95),(side*.65,.37,2.20),.046,"Steel")
-        bar("Tail diagonal",(side*.68,.30,-1.6),(-side*.69,.68,-2.16),.032,"Steel")
+        bar("Front frame rail",(side*.50,.25,.95),(side*.50,.37,2.20),.046,"Steel")
+        bar("Tail diagonal",(side*.52,.30,-1.6),(-side*.52,.68,-2.16),.032,"Steel")
     rings("Front clip",[r for r in sections if r[0][2]>=cut_front],"TeamPaint")["panel"]="nose"
     rings("Rear clip",[r for r in sections if r[0][2]<=cut_rear],"TeamPaint")["panel"]="tail"
     for z,sign in ((cut_front,1),(cut_rear,-1)):
