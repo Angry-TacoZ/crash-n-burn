@@ -64,3 +64,7 @@ The pileup-video directory contains recordings and step-82 frames from the earli
 The upper wheel arch can roll outward when a corner closes laterally or longitudinally. The load comes from relative cage motion and fades away from the wheel arch. Rendered vertices use precomputed arch weights. The detachable hull uses the same field from its release snapshot.
 
 Run node tools/hood-fold-check.mjs for front and rear corner locality, rigid-translation invariance, and deformed hood and tail hull agreement. The two corner screenshots are settled Kestrel cage fixtures. They expose a remaining door-number clipping defect under a strong oblique dent. The production build, door detachment, cage, wall-contact, six-car pileup, stress, and debris checks passed. The 43-car synthetic performance sample reported 22.4/23.5 ms repeated-hit render CPU median/P95 on an RTX 4090. This single run does not characterize physical pileups or other hardware.
+
+## Door numbers on deformed skins
+
+The door decal renders the authored outer skin triangles through the same position attribute as the painted door. Its UVs use an isolated crop of the livery atlas, so the design follows the deformed panel and stays with it after detachment. Legacy assets without the named procedural skin retain the previous decal path. The matching corner views show both doors retain readable numbers in the cases that previously clipped the decal. The door-detachment fixture checks both sides on all three cars and confirms the damaged left door carries its livery into the debris scene.

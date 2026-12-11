@@ -90,6 +90,8 @@ async function loadBody(spec) {
     }
     const count = g.attributes.position.count,
       name = obj.material.name.split(".")[0];
+    if (!mapped && (key === "doorL" || key === "doorR") && /^Door_race_skin(?:[._]?\d+)?$/.test(obj.name))
+      group.doorSkin = [group.count, count];
     const rgb = new T.Color(mapped ? "#ffffff" : styles[name] || "#555555"),
       colorSize = mapped ? 4 : 3,
       colors = new Float32Array(count * colorSize);
@@ -147,6 +149,7 @@ async function loadBody(spec) {
       paint: b.paint,
       accent: b.accent,
       material: b.material,
+      doorSkin: b.doorSkin,
     });
   }
   return parts;
@@ -184,6 +187,15 @@ function markings(spec, number, accent) {
   const tex = new T.CanvasTexture(cv);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 8;
+  const doorCanvas = document.createElement("canvas");
+  doorCanvas.width = cv.width;
+  doorCanvas.height = 256;
+  // Crop the door artwork onto its own transparent atlas. UVs beyond the
+  // artwork then clamp to transparent pixels rather than sampling the hood.
+  doorCanvas.getContext("2d").drawImage(cv, 0, 0, cv.width, 236, 0, 0, cv.width, 236);
+  const doorTex = new T.CanvasTexture(doorCanvas);
+  doorTex.colorSpace = tex.colorSpace;
+  doorTex.anisotropy = tex.anisotropy;
   const verts = [],
     uvs = [];
   function quad(points, uv) {
@@ -264,6 +276,11 @@ function markings(spec, number, accent) {
     side: T.DoubleSide,
     depthWrite: false,
   });
+  const doorMat = mat.clone();
+  doorMat.map = doorTex;
+  doorMat.polygonOffset = true;
+  doorMat.polygonOffsetFactor = -1;
+  doorMat.polygonOffsetUnits = -1;
   // Keep each decal on its own parent when a door or bumper tears away.
   const pieces = new Map();
   for (const [key, first, count] of [
@@ -289,13 +306,34 @@ function markings(spec, number, accent) {
     pieces.set(key, new T.Mesh(geometry, mat));
   }
   g.dispose();
-  return { pieces, mat };
+  return { pieces, mat, doorMat };
+}
+
+function doorSkinDecal(position, part, material) {
+  const [first, count] = part.doorSkin;
+  const side = Math.sign(part.center[0]);
+  const start = side * 0.76, end = -side * 0.74;
+  const uv = new Float32Array(position.count * 2);
+  for (let i = first; i < first + count; i++) {
+    const y = position.getY(i) + part.center[1];
+    const z = position.getZ(i) + part.center[2];
+    uv[2 * i] = (z - start) / (end - start);
+    uv[2 * i + 1] = 1 - (0.77 - y) / 0.49 * (0.46 * 512 / 256);
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", position);
+  geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+  geometry.setDrawRange(first, count);
+  const decal = new T.Mesh(geometry, material);
+  decal.name = "door-skin-decal";
+  return decal;
 }
 export function makeVehicle(library, spec, color, number, accent) {
   const root = new T.Group(),
     wheels = [],
     panels = new Map(),
     surfaces = [],
+    doorDecals = [],
     hasStructure = library[carspecs.indexOf(spec)].has("structure");
   const decals = markings(spec, number, accent);
   for (const [key, part] of library[carspecs.indexOf(spec)]) {
@@ -338,7 +376,12 @@ export function makeVehicle(library, spec, color, number, accent) {
     });
     if (!["body", "chassis", "glass", "mechanical", "structure"].includes(key)) panels.set(key, pivot);
     const decal = part.material || (key === "body" && hasStructure) ? null : decals.pieces.get(key === "structure" ? "body" : key);
-    if (decal) {
+    if (decal && part.doorSkin) {
+      const skinDecal = doorSkinDecal(g.attributes.position, part, decals.doorMat);
+      pivot.add(skinDecal);
+      doorDecals.push(skinDecal.geometry);
+      decal.geometry.dispose();
+    } else if (decal) {
       pivot.add(decal);
       const pos = decal.geometry.attributes.position,
         weights = new Float32Array(pos.count * 8),
@@ -476,10 +519,13 @@ export function makeVehicle(library, spec, color, number, accent) {
     frameRevision = cage.frameRevision;
   };
   root.userData.dispose = () => {
+    for (const g of doorDecals) g.dispose();
     for (const { g } of surfaces) g.dispose();
     for (const panel of panels.values()) panel.removeFromParent();
     decals.mat.map.dispose();
     decals.mat.dispose();
+    decals.doorMat.map.dispose();
+    decals.doorMat.dispose();
   };
   return root;
 }

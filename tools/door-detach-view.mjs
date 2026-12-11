@@ -20,20 +20,30 @@ try {
       view.leave();
       const race=new Race(circuits[0],i);view.enter(race);
       const c=race.player, model=view.models[c.i], door=model.userData.panels.get('doorL');
+      const decalsShareSkin=['doorL','doorR'].every(key=>{
+        const panel=model.userData.panels.get(key);
+        const decal=panel.getObjectByName('door-skin-decal');
+        return decal?.geometry.attributes.position===panel.children[0].geometry.attributes.position &&
+          decal.geometry.drawRange.count>6;
+      });
+      c.cage.hit(1,.48,1.6,-.7,-.7,16);
+      for(let tick=0;tick<90;tick++) c.cage.step(1/60);
+      view.render(1);
       const {shedPanel}=await import('/src/panels.js');
       const part=shedPanel(c,'doorL',{x:1,speed:12},race.track);
       c.lostParts.add('doorL');race.debris.push(part);view.render(1);
       const attachedToDebris=door.parent===view.activeScene;
-      const containsDecal=door.children.some(child=>child.isMesh&&child.material.transparent);
+      const decal=door.getObjectByName('door-skin-decal');
+      const containsDecal=decal?.geometry.attributes.position===door.children[0].geometry.attributes.position;
       // Same fixed turntable view as the intact comparison.
       const show=view.showcar;view.garage.remove(show);view.garage.add(model);
       model.position.set(0,0,0);model.rotation.set(0,0,0);model.visible=true;
       view.camera.fov=33;view.camera.position.set(8,1.65,0);view.camera.lookAt(0,.65,0);
       view.camera.updateProjectionMatrix();view.renderer.render(view.garage,view.camera);
       window.cleanupDoorView=()=>{view.activeScene.add(model);view.garage.add(show);view.leave();race.dispose();};
-      return {attachedToDebris,containsDecal};
+      return {attachedToDebris,containsDecal,decalsShareSkin};
     },i);
-    assert.ok(result.attachedToDebris&&result.containsDecal,`${name}: ${JSON.stringify(result)}`);
+    assert.ok(result.attachedToDebris&&result.containsDecal&&result.decalsShareSkin,`${name}: ${JSON.stringify(result)}`);
     await page.screenshot({path:`${out}/${name}-detached.png`});
     await page.evaluate(()=>window.cleanupDoorView());results.push({name,...result});
   }
