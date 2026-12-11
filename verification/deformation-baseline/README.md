@@ -94,3 +94,7 @@ Run `node tools/field-performance.mjs http://127.0.0.1:5175 verification/deforma
 | All cars struck every tick | 33.4 / 50.1 | 49.9 / 50.1 | 35.1 / 36.4 | 40.7 / 41.8 |
 
 The pileup places two stopped cars ahead of 41 approaching at 20 m/s. Both runs shed four parts. Sixteen baseline cars and twenty candidate cars took damage. The last scenario adds a 14 m/s side hit to every vehicle on every tick. It shows a material frame-time regression under continuous full-field deformation. Typical and pileup frame timings did not show this regression in these samples. Further profiling and lower-end hardware measurements remain open.
+
+## Frame update follow-up
+
+The same benchmark at b641c02 is in field-cache.json. Repeated hits had invalidated the frame 106 times in 110 ticks even though it moved only 17 times. The new revision only increments when constrained coordinates change. The new 43-car extreme median/P95 frame interval was 33.3/33.5 ms against 33.4/50.1 ms for the paired baseline. Median/P95 render CPU time was 26.4/38.1 ms against 35.1/36.0 ms. Normal racing and pileups both retained 16.7/16.8 ms frame intervals. These single runs include scheduling variability and the CPU P95 remains higher in the extreme case.
