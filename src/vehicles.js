@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { carspecs } from "./circuits.js";
 import { panelSpecs } from "./panels.js";
 import { skinWeights } from "./softbody.js";
-import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold } from "./panel-deformation.js";
+import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare, fenderIndex } from "./panel-deformation.js";
 
 const styles = {
   TeamPaint: "#ffffff",
@@ -25,6 +25,13 @@ const finish = new T.MeshStandardMaterial({
   side: T.DoubleSide,
 });
 const loader = new GLTFLoader();
+const unitArchLoads = [1, 1, 1, 1];
+function archWeights(position, [x, y, z]) {
+  return Float32Array.from({ length: position.count }, (_, i) =>
+    fenderFlare(position.getX(i) + x, position.getY(i) + y, position.getZ(i) + z, unitArchLoads),
+  );
+}
+
 async function loadBody(spec) {
   const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + "cars/" + spec.key + ".glb");
   scene.updateMatrixWorld(true);
@@ -127,6 +134,7 @@ async function loadBody(spec) {
       }
     g.deleteAttribute("mechanicalAnchor");
     g.translate(-center[0], -center[1], -center[2]);
+    const arch = deformable ? archWeights(pos, center) : null;
     parts.set(key, {
       g,
       wheel,
@@ -135,6 +143,7 @@ async function loadBody(spec) {
       center,
       weights,
       nodes,
+      arch,
       paint: b.paint,
       accent: b.accent,
       material: b.material,
@@ -324,6 +333,7 @@ export function makeVehicle(library, spec, color, number, accent) {
       base: part.g.attributes.position.array,
       weights: part.weights,
       nodes: part.nodes,
+      arch: part.arch,
       paint: colors.array.slice(),
     });
     if (!["body", "chassis", "glass", "mechanical", "structure"].includes(key)) panels.set(key, pivot);
@@ -348,6 +358,7 @@ export function makeVehicle(library, spec, color, number, accent) {
         base: pos.array.slice(),
         weights,
         nodes,
+        arch: archWeights(pos, part.center),
       });
     }
   }
@@ -388,8 +399,9 @@ export function makeVehicle(library, spec, color, number, accent) {
     if (revision === cage.revision) return;
     revision = cage.revision;
     peak = 0;
+    const liveArchLoads = fenderLoads(cage.offset);
     for (const surface of surfaces) {
-      const { key, g, base, weights, nodes, paint, mesh } = surface;
+      const { key, g, base, weights, nodes, arch, paint, mesh } = surface;
       const framePart = key === "chassis" || key === "mechanical" || key === "glass" || key === "structure";
       if (framePart && frameRevision === cage.frameRevision) continue;
       if (key === "glass") {
@@ -410,6 +422,11 @@ export function makeVehicle(library, spec, color, number, accent) {
       const compression = key === "hood" ? hoodCompression(displacement)
         : key === "tail" ? rearDeckCompression(displacement) : 0;
       if (panels.has(key) && panels.get(key).parent !== root) continue;
+      const archLoads = framePart ? null : displacement === cage.offset
+        ? liveArchLoads : fenderLoads(displacement);
+      const flareActive = archLoads?.some(Boolean);
+      const center = panelSpecs[key]?.center;
+      const originX = center?.[0] ?? 0, originY = center?.[1] ?? 0, originZ = center?.[2] ?? 0;
       const pos = g.attributes.position.array,
         colors = g.attributes.color?.array;
       for (let i = 0; i < pos.length / 3; i++) {
@@ -424,13 +441,14 @@ export function makeVehicle(library, spec, color, number, accent) {
           z += w * displacement[n + 2];
         }
         const k = i * 3;
+        if (flareActive && arch[i])
+          x += arch[i] * archLoads[fenderIndex(base[k] + originX, base[k + 2] + originZ)];
         pos[k] = base[k] + x;
         let fold = 0;
         if (compression > 0) {
-          const center = panelSpecs[key].center;
-          const sourceZ = base[k + 2] + center[2];
+          const sourceZ = base[k + 2] + originZ;
           fold = key === "hood" ? hoodFold(sourceZ, compression)
-            : rearDeckFold(base[k + 1] + center[1], sourceZ, compression);
+            : rearDeckFold(base[k + 1] + originY, sourceZ, compression);
         }
         pos[k + 1] = base[k + 1] + y + fold;
         pos[k + 2] = base[k + 2] + z;

@@ -40,3 +40,54 @@ export function rearDeckFold(y, z, compression) {
   const height = Math.max(0, Math.min(1, (y - rear.center[1] - 0.06) / 0.12));
   return along * height * compression * 0.8;
 }
+
+const archAnchors = [0, 1, 2, 3].map(index => {
+  const [x, y, z] = panelSpecs["wheel" + index].center;
+  const side = Math.sign(x);
+  const end = Math.sign(z);
+  return {
+    side, end,
+    outer: skinWeights(x, y, z),
+    opposite: skinWeights(-x, y, z),
+    nearSill: skinWeights(x, y, z * 0.3),
+    farSill: skinWeights(-x, y, z * 0.3),
+    bumper: skinWeights(x, y, z + end * 0.64),
+  };
+});
+
+function displacementAt(weights, offset, axis) {
+  let result = 0;
+  for (const [node, weight] of weights) result += offset[node + axis] * weight;
+  return result;
+}
+
+export function fenderLoads(offset) {
+  return archAnchors.map(({side, end, outer, opposite, nearSill, farSill, bumper}) => {
+    const near = displacementAt(outer, offset, 0);
+    const far = displacementAt(opposite, offset, 0);
+    const widthLoss = Math.max(0, side * (far - near));
+    const endCrush = end * (displacementAt(outer, offset, 2) - displacementAt(bumper, offset, 2));
+    // A shared width loss can push both arches outward. Weight it by the
+    // local movement so the struck side rolls more than the far side.
+    const nearMotion = Math.abs(near - displacementAt(nearSill, offset, 0));
+    const farMotion = Math.abs(far - displacementAt(farSill, offset, 0));
+    const localShare = nearMotion / Math.max(0.001, nearMotion + farMotion);
+    return Math.min(0.12, Math.max(0, Math.max(widthLoss * localShare, endCrush) - 0.055) * 0.42);
+  });
+}
+
+// Roll the lip outward near the upper arch. Taper to zero across the panel
+// boundaries so adjoining pieces receive the same displacement at a seam.
+export function fenderFlare(x, y, z, loads) {
+  const index = fenderIndex(x, z);
+  const load = loads[index];
+  if (!load || Math.abs(x) < 0.78 || y < 0.43 || y > 1.03) return 0;
+  const [, , axle] = panelSpecs["wheel" + index].center;
+  const length = Math.max(0, 1 - Math.abs(z - axle) / 0.56);
+  const height = Math.max(0, 1 - Math.abs(y - 0.73) / 0.30);
+  return Math.sign(x) * load * length * height * Math.min(1, (Math.abs(x) - 0.78) / 0.18);
+}
+
+export function fenderIndex(x, z) {
+  return (z >= 0 ? 2 : 0) + (x > 0 ? 1 : 0);
+}

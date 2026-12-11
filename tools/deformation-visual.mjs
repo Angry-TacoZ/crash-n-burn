@@ -23,6 +23,8 @@ try {
     {name:'side-extreme',hit:[1.02,.48,0,-1,0,35],count:8},
     {name:'front',hit:[0,.5,2.2,0,-1,30],count:1},
     {name:'rear',hit:[0,.5,-2.2,0,1,24],count:1},
+    {name:'front-corner',hit:[1,.48,1.6,-.7,-.7,16],count:1},
+    {name:'rear-corner',hit:[-1,.48,-1.6,.7,.7,16],count:1},
     {name:'scrape',hit:[1.02,.48,.1,-.2,-.98,3],count:20},
   ];
   for(const scenario of scenarios) {
@@ -32,7 +34,8 @@ try {
       for(let n=0;n<s.count;n++){cage.hit(...s.hit);for(let i=0;i<90;i++)cage.step(1/60);}
       view.showcar.userData.updateDamage(cage);
       view.render();
-      view.camera.position.set(6,2.4,s.name==='rear'?-5:5);view.camera.lookAt(0,.65,0);
+      view.camera.position.set(s.name==='rear-corner'?-6:6,2.4,s.name.startsWith('rear')?-5:5);
+      view.camera.lookAt(0,.65,0);
       view.camera.fov=33;view.camera.updateProjectionMatrix();view.renderer.render(view.garage,view.camera);
     },scenario);
     await page.waitForTimeout(350);

@@ -2,7 +2,8 @@
 // detached convex hull, after the actual shedPanel snapshot has been taken.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {hoodCompression,hoodFold,rearDeckCompression,rearDeckFold} from '../src/panel-deformation.js';
+import {hoodCompression,hoodFold,rearDeckCompression,rearDeckFold,fenderLoads,fenderFlare} from '../src/panel-deformation.js';
+import {Cage} from '../src/softbody.js';
 import {panelSpecs} from '../src/panels.js';
 const center=panelSpecs.hood.center[2],half=panelSpecs.hood.half[2];
 assert.equal(hoodFold(center,0),0);
@@ -13,6 +14,21 @@ const translated=new Float32Array(90);
 for(let i=2;i<translated.length;i+=3)translated[i]=-.4;
 assert.ok(hoodCompression(translated)<1e-6,'rigid translation must not crease the hood');
 assert.equal(rearDeckCompression(translated),0,'rigid translation must not crease the rear deck');
+assert.deepEqual(fenderLoads(translated),[0,0,0,0],'uniform translation must not flare an arch');
+for (const [hit, x, z, index] of [
+  [[1,.48,1.6,-.7,-.7,16], .98, 1.43, 3],
+  [[-1,.48,-1.6,.7,.7,16], -.98, -1.48, 0],
+]) {
+  // The game numbers its wheel groups in model-space side order.
+  const cage=new Cage();
+  cage.hit(...hit);
+  for(let tick=0;tick<90;tick++) cage.step(1/60);
+  const loads=fenderLoads(cage.offset);
+  assert.ok(loads[index]>.025,'crushed corner must load its arch');
+  assert.ok(Math.sign(x)*fenderFlare(x,.73,z,loads)>.025);
+  assert.ok(Math.abs(fenderFlare(-x,.73,z,loads))<.005);
+  assert.equal(fenderFlare(x,.73,0,loads),0,'door center must stay outside the arch flare');
+}
 const rear = panelSpecs.tail;
 assert.equal(rearDeckFold(0.4,rear.center[2],0.3),0,'lower fascia must not lift');
 assert.ok(rearDeckFold(0.9,rear.center[2],0.3)>0.2,'rear deck must lift under compression');
