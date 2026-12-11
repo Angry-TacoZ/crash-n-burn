@@ -67,6 +67,56 @@ function constrain(p, frame, velocity) {
           if (z < 4) separate(p, a, 3 * id(x, y, z + 1), 2, z === 1 || z === 2 ? 0.65 : 0.25, velocity);
         }
 }
+// Each column of a trilinear cell's Jacobian is a convex combination
+// of four parallel edges. By multilinearity, bounding the 4^3 signed
+// products bounds the whole cell, including points between the corners.
+const cells = [];
+for (let z = 0; z < nz - 1; z++)
+  for (let x = 0; x < nx - 1; x++) cells.push(3 * id(x, 0, z));
+const corners = [0, 3, 9, 12, 18, 21, 27, 30];
+const xEdges = [0, 9, 18, 27], yEdges = [0, 3, 18, 21], zEdges = [0, 3, 9, 12];
+
+function stableCell(p, start) {
+  for (let i = 0; i < 4; i++) {
+    const a = start + xEdges[i];
+    const x = p[a+3]-p[a], y = p[a+4]-p[a+1], z = p[a+5]-p[a+2];
+    if (x < .18) return false;
+    for (let j = 0; j < 4; j++) {
+      const b = start + yEdges[j];
+      const u = p[b+9]-p[b], v = p[b+10]-p[b+1], w = p[b+11]-p[b+2];
+      if (v < .3) return false;
+      const ax = y*w-z*v, ay = z*u-x*w, az = x*v-y*u;
+      for (let k = 0; k < 4; k++) {
+        const c = start + zEdges[k], dz = p[c+20]-p[c+2];
+        if (dz < .2 || ax*(p[c+18]-p[c]) + ay*(p[c+19]-p[c+1]) + az*dz < .11)
+          return false;
+      }
+    }
+  }
+  return true;
+}
+
+// Relax only unstable cells toward the load-bearing layer beneath them.
+// Recheck shared neighbors after each pass. The reference is already valid.
+function preserveVolume(p, reference, velocity) {
+  for (let pass = 0; pass < 8; pass++) {
+    let stable = true;
+    for (let j = 0; j < cells.length; j++) {
+      const start = cells[j];
+      if (stableCell(p, start)) continue;
+      stable = false;
+      for (const corner of corners)
+        for (let i = start + corner; i < start + corner + 3; i++) {
+          p[i] += .35 * (reference[i] - p[i]);
+          if (velocity) velocity[i] *= .5;
+        }
+    }
+    if (stable) return;
+  }
+  p.set(reference);
+  velocity?.fill(0);
+}
+
 export class Cage {
   constructor() {
     this.points = base.slice();
@@ -74,6 +124,7 @@ export class Cage {
     this.velocity = new Float32Array(base.length);
     this.forces = new Float32Array(base.length);
     this.offset = new Float32Array(base.length);
+    this.frame = base.slice();
     this.frameOffset = new Float32Array(base.length);
     this.frameFatigue = new Float32Array(count);
     this.frameRevision = 0;
@@ -142,8 +193,18 @@ export class Cage {
         this.velocity[i + k] += applied * 16;
       }
     }
+    if (frameBent) {
+      // Force scratch is overwritten at the start of each integration step.
+      // Blend rejected movement toward the last accepted frame, retaining damage.
+      const candidate = this.forces;
+      for (let i = 0; i < base.length; i++) candidate[i] = base[i] + this.frameOffset[i];
+      preserveVolume(candidate, this.frame);
+      this.frame.set(candidate);
+      for (let i = 0; i < base.length; i++) this.frameOffset[i] = this.frame[i] - base[i];
+      this.frameRevision++;
+    }
     constrain(this.rest, this.frameOffset);
-    if (frameBent) this.frameRevision++;
+    preserveVolume(this.rest, this.frame);
     beams.forEach(([a, b], i) => {
       this.lengths[i] = length(this.rest, a, b);
     });
@@ -176,6 +237,7 @@ export class Cage {
       if (this.awake <= 0) p[i] = r[i];
     }
     constrain(p, this.frameOffset, v);
+    preserveVolume(p, r, v);
     for (let i = 0; i < p.length; i++) this.offset[i] = p[i] - base[i];
     this.revision++;
   }
