@@ -2,10 +2,16 @@ import pitWalls from "./bristol-pit-walls.json" with { type: "json" };
 import RAPIER from "@dimforge/rapier3d-compat";
 import { clamp, wrap, angle, carspecs } from "./circuits.js";
 import { panelSpecs, stressPart, struckPanel, shedPanel } from "./panels.js";
-import { Cage, skinWeights } from "./softbody.js";
+import { Cage } from "./softbody.js";
 import { newTires, rollTire } from "./tires.js";
 
 import { DebrisContacts, drivingGroups } from "./debris.js";
+import { wheelMounts } from "./panel-deformation.js";
+export function updateTireMounts(c) {
+  const mounts = wheelMounts(c.cage.frameOffset);
+  c.tires.forEach((t, i) => { t.mount = mounts[i]; });
+}
+
 export const readyPhysics = RAPIER.init();
 export const DT = 1 / 60,
   FIELD = 43,
@@ -656,12 +662,7 @@ export class Race {
           key.startsWith("door") ? 1.35 : 1.5,
         );
         if (previousFrame !== c.cage.frameRevision) {
-          c.tires.forEach((t, i) => {
-            t.mount.fill(0);
-            for (const [n, w] of skinWeights(...panelSpecs["wheel" + i].center))
-              for (let axis = 0; axis < 3; axis++)
-                t.mount[axis] += w * c.cage.frameOffset[n + axis];
-          });
+          updateTireMounts(c);
         }
         const parts = [key];
         if (key === "nose") parts.push("hood");

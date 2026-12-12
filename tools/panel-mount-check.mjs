@@ -27,6 +27,9 @@ try {
       c.roll=.1;c.pitch=-.04;
       const pose=chassisPose(race.track,c);
       model.position.set(c.x,pose.y,c.z);model.quaternion.copy(pose.rotation);
+      c.cage.hit(1,.5,1.6,-.7,-.7,16);
+      for(let tick=0;tick<90;tick++)c.cage.step(1/60);
+      model.userData.updateDamage(c.cage);
       for(const key of ['hood','nose','tail','doorL','doorR']){
         const panel=model.userData.panels.get(key),start=panel.position.clone();
         const load=panelSpecs[key].strength;
@@ -47,7 +50,15 @@ try {
         const body=part.body.rotation();
         const error=p.distanceTo(part.body.translation());
         const rotationError=q.angleTo(q.clone().set(body.x,body.y,body.z,body.w).normalize());
-        results.push({model:c.spec.key,key,angles,outward,error,rotationError});
+        const vertices=part.collider.shape.vertices, rendered=panel.children[0].geometry.attributes.position.array;
+        let hullError=0;
+        for(let j=0;j<vertices.length;j+=3){
+          let best=Infinity;
+          for(let k=0;k<rendered.length;k+=3)
+            best=Math.min(best,Math.hypot(vertices[j]-rendered[k],vertices[j+1]-rendered[k+1],vertices[j+2]-rendered[k+2]));
+          hullError=Math.max(hullError,best);
+        }
+        results.push({model:c.spec.key,key,angles,outward,error,rotationError,hullError,points:vertices.length/3});
       }
       race.dispose();
     }
@@ -55,7 +66,7 @@ try {
   });
   for(const r of results){
     assert.ok(r.angles[0]===0 && r.angles.slice(1).every((v,i)=>v>r.angles[i]));
-    assert.ok(r.outward>.025&&r.error<.0001&&r.rotationError<.00001,JSON.stringify(r));
+    assert.ok(r.points>0&&r.hullError<.004&&r.outward>.025&&r.error<.0001&&r.rotationError<.00001,JSON.stringify(r));
   }
   for(const hits of [0,3,5]){
     await page.evaluate(async hits=>{

@@ -5,7 +5,7 @@ import { panelSpecs } from "./panels.js";
 import { strikeDebris } from "./tires.js";
 import panelVertices from "./debris-panels.json" with { type: "json" };
 import { skinWeights } from "./softbody.js";
-import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare } from "./panel-deformation.js";
+import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare, fenderIndex, clearWheel, wheelTravel, wheelMounts } from "./panel-deformation.js";
 
 // The original driving solver runs in XZ. The same car bodies carry massless
 // shapes at their rendered height for contact with fully 3D loose parts.
@@ -119,7 +119,8 @@ export class DebrisContacts {
         coords = panelVertices[donor.spec.key][part.key];
       const points = new Float32Array(coords.length),
         center = panelSpecs[part.key].center;
-      const offset = donor.releasedOffsets.get(part.key);
+      const {shell: offset, frame} = donor.releasedOffsets.get(part.key);
+      const mounts = wheelMounts(frame);
       const archLoads = fenderLoads(offset);
       const compression = part.key === "hood" ? hoodCompression(offset)
         : part.key === "tail" ? rearDeckCompression(offset) : 0;
@@ -133,6 +134,8 @@ export class DebrisContacts {
         if (part.key === "hood") points[i + 1] += hoodFold(z, compression);
         if (part.key === "tail") points[i + 1] += rearDeckFold(y, z, compression);
         points[i] += fenderFlare(x, y, z, archLoads);
+        const travel = wheelTravel(x,y,z);
+        if (travel >= 0) clearWheel(points,i,center,fenderIndex(x,z),travel,mounts,x,y,z);
       }
       shape = R.ColliderDesc.convexHull(points);
     }

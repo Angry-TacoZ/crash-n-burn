@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { carspecs } from "./circuits.js";
 import { panelSpecs, setPanelMountPose } from "./panels.js";
 import { skinWeights } from "./softbody.js";
-import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare, fenderIndex } from "./panel-deformation.js";
+import { hoodCompression, hoodFold, rearDeckCompression, rearDeckFold, fenderLoads, fenderFlare, fenderIndex, clearWheel, wheelTravel, wheelMounts } from "./panel-deformation.js";
 
 const styles = {
   TeamPaint: "#ffffff",
@@ -25,11 +25,17 @@ const finish = new T.MeshStandardMaterial({
   side: T.DoubleSide,
 });
 const loader = new GLTFLoader();
+const zeroCenter = [0,0,0];
 const unitArchLoads = [1, 1, 1, 1];
 function archWeights(position, [x, y, z]) {
   return Float32Array.from({ length: position.count }, (_, i) =>
     fenderFlare(position.getX(i) + x, position.getY(i) + y, position.getZ(i) + z, unitArchLoads),
   );
+}
+
+function wheelLimits(pos, [x,y,z]) {
+  return Float32Array.from({length:pos.count}, (_,i)=>
+    wheelTravel(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z));
 }
 
 async function loadBody(spec) {
@@ -146,7 +152,11 @@ async function loadBody(spec) {
       weights,
       nodes,
       arch,
+      limits: deformable ? wheelLimits(pos,center) : null,
       paint: b.paint,
+      lengths: deformable && (b.paint.length || b.accent.length)
+        ? Float32Array.from({ length: pos.count / 3 }, (_, i) => edgeSum(pos.array, 9 * i))
+        : null,
       accent: b.accent,
       material: b.material,
       doorSkin: b.doorSkin,
@@ -397,6 +407,17 @@ function addRub(surface, mark) {
   return geometry;
 }
 
+// A triangle's summed squared edge lengths are invariant under rigid motion.
+// Measure local strain on the unindexed paint faces, including folded panels.
+function edgeSum(p, k) {
+  let total = 0;
+  for (let i = k; i < k + 3; i++) {
+    const a = p[i] - p[i + 3], b = p[i + 3] - p[i + 6];
+    total += a * a + b * b + (a + b) * (a + b);
+  }
+  return total;
+}
+
 export function makeVehicle(library, spec, color, number, accent) {
   const root = new T.Group(),
     wheels = [],
@@ -441,7 +462,9 @@ export function makeVehicle(library, spec, color, number, accent) {
       weights: part.weights,
       nodes: part.nodes,
       arch: part.arch,
-      paint: colors.array.slice(),
+      limits: part.limits,
+      lengths: part.lengths,
+      paint: part.lengths ? colors.array.slice() : null,
     });
     if (!["body", "chassis", "glass", "mechanical", "structure"].includes(key)) panels.set(key, pivot);
     const decal = part.material || (key === "body" && hasStructure) ? null : decals.pieces.get(key === "structure" ? "body" : key);
@@ -471,6 +494,7 @@ export function makeVehicle(library, spec, color, number, accent) {
         weights,
         nodes,
         arch: archWeights(pos, part.center),
+        limits: wheelLimits(pos,part.center),
       });
     }
   }
@@ -533,6 +557,7 @@ export function makeVehicle(library, spec, color, number, accent) {
     if (revision === cage.revision) return;
     revision = cage.revision;
     peak = 0;
+    const liveMounts = wheelMounts(cage.frameOffset);
     const liveArchLoads = fenderLoads(cage.offset);
     for (const surface of surfaces) {
       const { key, g, base, weights, nodes, arch, paint, mesh } = surface;
@@ -549,10 +574,12 @@ export function makeVehicle(library, spec, color, number, accent) {
         }
         if (distortion > 0.30) mesh.visible = false;
       }
+      const released = releasedOffsets?.get(key);
+      const mounts = released ? wheelMounts(released.frame) : liveMounts;
       const displacement =
         framePart
           ? cage.frameOffset
-          : (releasedOffsets?.get(key) ?? cage.offset);
+          : (released?.shell ?? cage.offset);
       const compression = key === "hood" ? hoodCompression(displacement)
         : key === "tail" ? rearDeckCompression(displacement) : 0;
       if (panels.has(key) && panels.get(key).parent !== root) continue;
@@ -586,25 +613,28 @@ export function makeVehicle(library, spec, color, number, accent) {
         }
         pos[k + 1] = base[k + 1] + y + fold;
         pos[k + 2] = base[k + 2] + z;
-        const dent = Math.max(Math.abs(x), Math.abs(y + fold), Math.abs(z));
-        peak = Math.max(peak, dent);
-        if (paint && surface.scuff[i]) {
-          // Bare metal catches light on local creases and rubbed edges.
-          const band =
-            0.5 + 0.5 * Math.sin(84 * base[k + 1] + 15 * base[k + 2]);
-          const wear = Math.min(
-            0.76,
-            Math.max(0, dent - 0.045) * (1.1 + band * 1.9),
-          );
-          for (let axis = 0; axis < 3; axis++)
-            colors[k + axis] =
-              paint[k + axis] * (1 - wear) + (0.24 + 0.17 * band) * wear;
+        if (!framePart && surface.limits[i] >= 0) {
+          const sx = base[k]+originX, sz = base[k+2]+originZ;
+          clearWheel(pos,k,center || zeroCenter,fenderIndex(sx,sz),surface.limits[i],mounts,sx,base[k+1]+originY,sz);
         }
+        const dent = Math.max(Math.abs(pos[k]-base[k]), Math.abs(pos[k+1]-base[k+1]), Math.abs(pos[k+2]-base[k+2]));
+        peak = Math.max(peak, dent);
       }
       g.attributes.position.needsUpdate = true;
+      if (mesh && key !== "mechanical") g.computeVertexNormals();
       if (paint) {
+        for (let k = 0; k < pos.length; k += 9) {
+          if (!surface.scuff[k / 3]) continue;
+          const length = surface.lengths[k / 9];
+          if (length < 1e-8) continue;
+          const strain = Math.abs(edgeSum(pos, k) / length - 1);
+          // Leave gentle bends painted. Only tightly crushed or stretched
+          // facets reveal primer. Surface rubs are separate contact decals.
+          const wear = Math.min(.42, Math.max(0, strain - .55) * .8);
+          for (let j = k; j < k + 9; j++)
+            colors[j] = paint[j] + (.21 - paint[j]) * wear;
+        }
         g.attributes.color.needsUpdate = true;
-        g.computeVertexNormals();
       }
     }
     frameRevision = cage.frameRevision;

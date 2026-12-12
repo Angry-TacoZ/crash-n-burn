@@ -93,7 +93,7 @@ export function shedPanel(car, key, hit, track) {
   const velocity = car.body.linvel();
   const corner = /^(wheel|tire)/.test(key) ? Number(key.at(-1)) : -1;
   if (corner < 0)
-    (car.releasedOffsets ??= new Map()).set(key, car.cage.offset.slice());
+    (car.releasedOffsets ??= new Map()).set(key, {shell: car.cage.offset.slice(), frame: car.cage.frameOffset.slice()});
   return {
     car: car.i,
     key,

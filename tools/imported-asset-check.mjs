@@ -18,15 +18,27 @@ try {
   await page.locator('#start').click();
   const result=await page.evaluate(async ()=>{
     const {view,race}=window.fixture(),car=race.player,model=view.models[car.i];
+    let cabinWidth=Infinity;
+    const pos=model.getObjectByName('body').children[0].geometry.attributes.position;
+    const roof=[];
+    for(let i=0;i<pos.count;i++)if(pos.getY(i)>1.15&&Math.abs(pos.getZ(i))<1)roof.push(i);
+    const width=()=>{const x=roof.map(i=>pos.getX(i));return Math.max(...x)-Math.min(...x);};
+    const initial=width();
+    for(let hit=0;hit<6;hit++){
+      car.cage.hit(1.02,.48,0,-1,0,13);
+      for(let i=0;i<90;i++)car.cage.step(1/60);
+      model.userData.updateDamage(car.cage);
+      cabinWidth=Math.min(cabinWidth,width());
+    }
     car.cage.hit(0,.5,2.2,0,-1,12);for(let i=0;i<90;i++)car.cage.step(1/60);
     const {shedPanel}=await import('/src/panels.js');
     const part=shedPanel(car,'hood',{x:0,speed:12},race.track);
     car.lostParts.add('hood');race.debris.push(part);race.prepareDebris();view.render(1);
-    return {panels:model.userData.panels.size,wheels:model.userData.wheels.length,
+    return {initial,cabinWidth,roofVertices:roof.length,panels:model.userData.panels.size,wheels:model.userData.wheels.length,
       dent:model.userData.measureDent(),hoodOnDebris:model.userData.panels.get('hood').parent===view.activeScene,
       colliderVertices:part.collider.shape.vertices.length};
   });
-  assert.ok(result.panels===13&&result.wheels===4&&result.dent>.05&&result.hoodOnDebris&&result.colliderVertices>0,JSON.stringify(result));
+  assert.ok(result.roofVertices>0&&result.initial>1&&result.cabinWidth>result.initial*.8&&result.panels===13&&result.wheels===4&&result.dent>.05&&result.hoodOnDebris&&result.colliderVertices>0,JSON.stringify(result));
   assert.deepEqual(errors,[]);
   await page.screenshot({path:'output/imported-compat/damage.png'});
   console.log(JSON.stringify(result,null,2));

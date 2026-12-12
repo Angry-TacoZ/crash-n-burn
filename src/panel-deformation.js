@@ -91,3 +91,32 @@ export function fenderFlare(x, y, z, loads) {
 export function fenderIndex(x, z) {
   return (z >= 0 ? 2 : 0) + (x > 0 ? 1 : 0);
 }
+
+// The intact slick sweeps a radius below .373 m about its hub. Leave a
+// small margin for chords across the low-poly wheel well. Limit motion
+// relative to the displaced mount, so the whole opening can still shift.
+const hubs = Array.from({length:4}, (_,i)=>panelSpecs["wheel"+i].center);
+const hubWeights = hubs.map(center=>skinWeights(...center));
+export function wheelMounts(frame) {
+  return hubWeights.map(w=>[displacementAt(w,frame,0),0,displacementAt(w,frame,2)]);
+}
+
+export function wheelTravel(x,y,z) {
+  const [a,b,c]=hubs[fenderIndex(x,z)];
+  const distance = Math.hypot(x-a,y-b,z-c);
+  // Fade protection outside the opening instead of pinning the whole fender.
+  return distance > 1.05 ? -1 : Math.max(0,distance-.465) + 3*Math.max(0,distance-.7);
+}
+
+export function clearWheel(pos,k,center,index,travel,mounts,x,y,z) {
+  const mount=mounts[index];
+  const dx=pos[k]+center[0]-x-mount[0],dy=pos[k+1]+center[1]-y,dz=pos[k+2]+center[2]-z-mount[2];
+  const d2=dx*dx+dy*dy+dz*dz;
+  if(d2<=travel*travel)return;
+  const [a,b,c]=hubs[index];
+  if(dx*(x-a)+dy*(y-b)+dz*(z-c)>=0)return;
+  const scale=travel/Math.sqrt(d2);
+  pos[k]=x-center[0]+mount[0]+dx*scale;
+  pos[k+1]=y-center[1]+dy*scale;
+  pos[k+2]=z-center[2]+mount[2]+dz*scale;
+}
