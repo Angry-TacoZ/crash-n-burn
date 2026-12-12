@@ -1,6 +1,6 @@
 # Structural damage verification
 
-Game revision `147a8f23a7abb5dc158ac33156cb6ba7682815ee` on the car graphics branch. The visual control is `13ce288dd0ac83656e04cba0a151d182bde269b6`. The performance control is the optimized pre-redesign revision `9d8a9ba71a41089f79a3964c8976130ed56bb7a9`. Both controls use their own simulation code. The visual pair shares the same meshes, lighting, input sequence and camera.
+Earlier game revision `147a8f23a7abb5dc158ac33156cb6ba7682815ee` on the car graphics branch. The visual control is `13ce288dd0ac83656e04cba0a151d182bde269b6`. The performance control is the optimized pre-redesign revision `9d8a9ba71a41089f79a3964c8976130ed56bb7a9`. Both controls use their own simulation code. The visual pair shares the same meshes, lighting, input sequence and camera.
 
 ## Visual evidence
 
@@ -24,7 +24,11 @@ Inspection frames show hits one, five and six. The roof and window openings keep
 
 ## Paired 43-car measurements
 
-Windows, NVIDIA GeForce RTX 4090, ANGLE Direct3D 11, Chromium 159.0.8154.6, Node 24.13.1. The [raw samples](performance.json) include each run's renderer and revision. Each road-course scenario uses seed 19, 25 warm-up renders and 180 measured frames at 1000 × 700. Times are median / P95 in milliseconds. CPU submission measurements include browser work and do not isolate GPU time.
+**Run 1** compared 9d8a9ba with 147a8f2. **Run 2** independently measured 9d8a9ba and the fully tested revision `42a938888ab454af5f664240c840b13ce78b0f57`. The game source, art and public asset trees were identical across the two candidate revisions. The final documentation commit adds verification evidence only.
+
+Windows, NVIDIA GeForce RTX 4090, ANGLE Direct3D 11, Chromium 159.0.8154.6, Node 24.13.1. The [Run 1 samples](performance.json) and [Run 2 samples](42a9388/performance.json) include each run's renderer and revision. Each road-course scenario uses seed 19, 25 warm-up renders and 180 measured frames at 1000 × 700. Times are median / P95 in milliseconds. CPU submission measurements include browser work and do not isolate GPU time.
+
+### Run 1 · 147a8f2
 
 | Scenario | Baseline frame | Revised frame | Baseline render CPU | Revised render CPU |
 | --- | --- | --- | --- | --- |
@@ -32,11 +36,32 @@ Windows, NVIDIA GeForce RTX 4090, ANGLE Direct3D 11, Chromium 159.0.8154.6, Node
 | Two-lane pileup | 16.7 / 16.8 | 16.7 / 16.8 | 12.1 / 17.6 | 13.0 / 17.7 |
 | 43 side hits per tick | 66.7 / 66.8 | 50.1 / 83.3 | 64.0 / 67.5 | 53.8 / 74.2 |
 
-The pileup damaged 16 baseline and 15 revised cars, with four lost parts in both runs. The extreme workload improved at the median but regressed at P95. This single pair cannot establish a general speedup. Results on lower-end hardware are unknown.
+### Run 2 · 42a9388
+
+| Scenario | Baseline frame | Revised frame | Baseline render CPU | Revised render CPU |
+| --- | --- | --- | --- | --- |
+| Green start | 16.7 / 33.4 | 16.7 / 33.3 | 4.4 / 21.5 | 5.2 / 20.4 |
+| Two-lane pileup | 16.7 / 16.8 | 16.7 / 16.8 | 12.6 / 17.7 | 12.7 / 17.2 |
+| 43 side hits per tick | 66.7 / 66.8 | 50.1 / 66.8 | 64.7 / 68.7 | 51.1 / 58.8 |
+
+Each file contains six series of 180 samples. Each sample records frame interval, simulation time and render CPU time in that order. Sorting each column independently and taking the 90th and 171st values reproduces the benchmark's median and P95. The PR's latest table uses Run 2 only.
+
+In both pairs the pileup damaged 16 baseline and 15 revised cars and shed four parts per run. Both extreme workloads improved the median frame interval from 66.7 to 50.1 ms. Revised P95 was worse than baseline in Run 1 and matched baseline in Run 2. The runs show variability and do not establish a consistent tail-latency improvement.
+
+### Future development
+
+- Measure contact at more steering angles after severe Hauler impacts and refine the fender response to shallow tire interference.
+- Break glass independently by pane. The current threshold hides all glazing together.
+- Evaluate the mismatch between the fixed driving footprint and shortened bodywork after extreme crush.
+- Measure collision errors where convex detached-panel hulls bridge deep folds.
+- Profile sustained damage on all 43 cars. Both extreme runs exceed the 16.7 ms budget for 60 fps.
+- Repeat the paired benchmark on lower-end hardware. Only the RTX 4090 setup was tested here.
 
 ## Regression evidence and reproduction
 
-The [simulation](simulation.json) repeated the 43-car oval classification and crossing times, rounded to milliseconds, using seed 19. The [browser report](browser.json) records results screens on both circuits with synthetic controller inputs and no page errors. The production build passed with Vite's large-chunk warning. [Focused checks](checks.json) records process exit codes. The supplemental side test was added after the game commit and is included in clearance.json. The three paired recordings were generated with the same game sources as the tested commit.
+The latest [build](42a9388/build.txt), [24 focused checks](42a9388/checks.json), [simulation](42a9388/simulation.json) and [browser races](42a9388/browser.json) are from 42a9388. Every focused check exited successfully. All eight simulation result arrays matched Run 1, and both browser races reached the results screen without page errors. The original reports remain below for comparison.
+
+The earlier [simulation](simulation.json) repeated the 43-car oval classification and crossing times, rounded to milliseconds, using seed 19. The [browser report](browser.json) records results screens on both circuits with synthetic controller inputs and no page errors. The production build passed with Vite's large-chunk warning. [Focused checks](checks.json) records process exit codes. The supplemental side test was added after the game commit and is included in clearance.json. The three paired recordings were generated with the same game sources as the tested commit.
 
 Use Node 24, Playwright Chromium and FFmpeg with libx264. Install dependencies with `npm ci` and `npx playwright install chromium`. Start `npm run dev -- --port 5175` in another shell. The following PowerShell commands assume the repository root and a clean checkout with the baseline commits available.
 

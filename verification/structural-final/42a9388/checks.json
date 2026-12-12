@@ -1,0 +1,101 @@
+{
+  "revision": "42a938888ab454af5f664240c840b13ce78b0f57",
+  "checks": [
+    {
+      "file": "banked-body-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "cage-volume-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "contact-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "corner-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "damaged-wheel-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "debris-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "deformation-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "deformation-pileup-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "deformation-race-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "door-fit-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "engine-clearance-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "handling-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "hood-fold-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "imported-asset-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "paint-scuff-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "panel-mount-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "permanent-damage-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "race-back-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "stress-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "structural-roles-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "textured-loader-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "vehicle-stiffness-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "wheel-clearance-check.mjs",
+      "exit": 0
+    },
+    {
+      "file": "door-detach-view.mjs",
+      "exit": 0
+    }
+  ]
+}
