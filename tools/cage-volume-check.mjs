@@ -13,6 +13,12 @@ function minimum(p){
     }
   return min;
 }
+function checkBeams(p,frame){
+  for(let z=1;z<=3;z++)for(let y=0;y<2;y++)for(const side of [-1,1]){
+    const i=node(1+side,y,z);
+    assert.ok(side*(frame[i]-p[i])<=(y ? .12001 : .18001),'volume relaxation crossed a beam');
+  }
+}
 let seed=43;
 const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
 const minima={frame:Infinity,rest:Infinity,points:Infinity};
@@ -24,10 +30,12 @@ for(let trial=0;trial<100;trial++){
     const a=random()*Math.PI/2;
     cage.hit(side*(.5+.55*random()),.35+random()*.45,end*(1+1.35*random()),-side*Math.cos(a),-end*Math.sin(a),10+random()*36);
     for(let i=0;i<90;i++)frame[i]=base[i]+cage.frameOffset[i];
+    checkBeams(cage.rest,frame);
     minima.frame=Math.min(minima.frame,minimum(frame));
     minima.rest=Math.min(minima.rest,minimum(cage.rest));
     for(let tick=0;tick<20;tick++){
       cage.step(1/60);
+      checkBeams(cage.points,frame);
       minima.points=Math.min(minima.points,minimum(cage.points));
     }
   }

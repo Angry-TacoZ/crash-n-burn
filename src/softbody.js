@@ -96,25 +96,28 @@ function stableCell(p, start) {
   return true;
 }
 
-// Relax only unstable cells toward the load-bearing layer beneath them.
-// Recheck shared neighbors after each pass. The reference is already valid.
-function preserveVolume(p, reference, velocity) {
-  for (let pass = 0; pass < 8; pass++) {
+// Keep each node paired with its supporting frame during permanent crush.
+// Moving both toward their previous valid coordinates by the same fraction
+// preserves the linear door-to-beam clearance. Recheck shared neighbors.
+// After eight passes reject only unstable cells. Each rejection then fixes
+// at least one more node permanently to its known-good position.
+function preserveVolume(p, reference, velocity, frame, previousFrame) {
+  for (let pass = 0; pass <= 8 + cells.length; pass++) {
     let stable = true;
-    for (let j = 0; j < cells.length; j++) {
-      const start = cells[j];
-      if (stableCell(p, start)) continue;
+    for (const start of cells) {
+      if (stableCell(p, start) && (!frame || stableCell(frame, start))) continue;
       stable = false;
+      const blend = pass < 8 ? .35 : 1;
       for (const corner of corners)
         for (let i = start + corner; i < start + corner + 3; i++) {
-          p[i] += .35 * (reference[i] - p[i]);
+          p[i] += blend * (reference[i] - p[i]);
+          if (frame) frame[i] += blend * (previousFrame[i] - frame[i]);
           if (velocity) velocity[i] *= .5;
         }
     }
     if (stable) return;
   }
-  p.set(reference);
-  velocity?.fill(0);
+  throw new Error("Invalid reference cage");
 }
 
 export class Cage {
@@ -126,6 +129,7 @@ export class Cage {
     this.cabinStiffness = cabinStiffness;
     this.points = base.slice();
     this.rest = base.slice();
+    this.previousRest = base.slice();
     this.velocity = new Float32Array(base.length);
     this.forces = new Float32Array(base.length);
     this.offset = new Float32Array(base.length);
@@ -146,6 +150,7 @@ export class Cage {
       1.38,
       0.11 * Math.min(6, yieldSpeed) + 0.054 * Math.max(0, yieldSpeed - 6),
     );
+    this.previousRest.set(this.rest);
     let frameBent = false;
     for (let i = 0; i < base.length; i += 3) {
       const dist =
@@ -197,14 +202,16 @@ export class Cage {
         this.velocity[i + k] += applied * 16;
       }
     }
+    // Force scratch is overwritten at the start of each integration step.
+    const candidate = this.forces;
     if (frameBent) {
-      // Force scratch is overwritten at the start of each integration step.
-      // Blend rejected movement toward the last accepted frame, retaining damage.
-      const candidate = this.forces;
       for (let i = 0; i < base.length; i++) candidate[i] = base[i] + this.frameOffset[i];
       preserveVolume(candidate, this.frame);
-      // A loaded rail may already be at its travel limit. Only invalidate
-      // frame-bound geometry and suspension anchors when a node actually moves.
+      for (let i = 0; i < base.length; i++) this.frameOffset[i] = candidate[i] - base[i];
+    }
+    constrain(this.rest, this.frameOffset);
+    preserveVolume(this.rest, this.previousRest, null, frameBent ? candidate : null, this.frame);
+    if (frameBent) {
       for (let i = 0; i < base.length; i++) {
         if (candidate[i] === this.frame[i]) continue;
         this.frameRevision++;
@@ -213,8 +220,6 @@ export class Cage {
       }
       for (let i = 0; i < base.length; i++) this.frameOffset[i] = this.frame[i] - base[i];
     }
-    constrain(this.rest, this.frameOffset);
-    preserveVolume(this.rest, this.frame);
     beams.forEach(([a, b], i) => {
       this.lengths[i] = length(this.rest, a, b);
     });
