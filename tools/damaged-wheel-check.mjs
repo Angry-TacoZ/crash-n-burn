@@ -60,11 +60,35 @@ try{
       }
       model.userData.dispose();
     }
+    for(const spec of carspecs)for(const side of [-1,1])for(const speed of [9,18,30]){
+      const model=makeVehicle(bodies,spec,spec.color,spec.number,spec.accent);
+      const car={cage:new Cage(),tires:newTires(),panelLoad:{}};
+      car.cage.hit(side,.48,0,-side,0,speed);
+      model.updateMatrixWorld(true);
+      const structure=model.getObjectByName('structure').children[0];
+      const supports=triangles(structure).map((t,i)=>side*t.a.x>.6&&side*t.a.x<.78&&t.a.y<.8?i:-1).filter(i=>i>=0);
+      const panel=model.getObjectByName(side>0?'doorL':'doorR').children[0];
+      const skin=triangles(panel).map((t,i)=>t.a.y<.8?i:-1).filter(i=>i>=0);
+      let contacts=0;
+      for(let tick=0;tick<90;tick++){
+        car.cage.step(1/60);model.userData.updateDamage(car.cage);
+        const bars=triangles(structure),door=triangles(panel);
+        if(skin.some(i=>supports.some(j=>crosses(door[i],bars[j])||crosses(bars[j],door[i]))))contacts++;
+      }
+      results.push({car:spec.key,side,speed,contacts,supports:supports.length,skin:skin.length});
+      model.userData.dispose();
+    }
     return results;
   });
   console.log(JSON.stringify(results,null,2));
   for(const r of results){
-    assert.ok(r.hubGap>.12,JSON.stringify(r));
+    if(r.side){
+      assert.ok(r.supports>0 && r.skin>0 && !r.contacts,JSON.stringify(r));
+      continue;
+    }
+    // The intact tire is enclosed by a 373 mm sphere. Allow shallow
+    // interference in a crushed fender, never intrusion into the hub.
+    assert.ok(r.hubGap>.36,JSON.stringify(r));
     if(r.speed<=8)assert.equal(r.contacts,0,JSON.stringify(r));
     if(r.speed>=18)assert.ok(r.mount>.01);
     assert.equal(r.radiusScale,r.pressure?1:.7);

@@ -54,3 +54,7 @@ Seeded repeated-angle testing reproduced negative signed cell determinants in fr
 
 ## Frame cache and steering clearance checkpoint
 Repeated full-field hits now measure 33.3 ms median against 33.4 ms baseline at b641c02. The following asset change opens the wheel wells and moves intersecting floor and rail geometry inboard. Run node tools/wheel-clearance-check.mjs to bound every steering and spin angle with an enclosing sphere. All 12 undamaged wheel assemblies had approximately 17 mm clearance to non-suspension geometry. This excludes the hub, brake and suspension assembly and does not test deformed cars. Build, door fit and hood/tail hull checks passed. The full race and review results at 4c50ace predate this checkpoint.
+
+## Final structural checks
+
+The alternating-corner fixture reproduced complete rear dent loss on hit 19 at 13ce288. The permanent solver now relaxes unstable cells against their own last accepted shell and frame together. Post-correction checks include the moving beam planes. Local triangle strain controls primer exposure independently of contact rubs. Wheel-well clearance follows the displaced mount, with a frame snapshot shared by the detached render and Rapier hull. See verification/structural-final for paired recordings, numerical checks, hardware, limitations and reproduction commands.

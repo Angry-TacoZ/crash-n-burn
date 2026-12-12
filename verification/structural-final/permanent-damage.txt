@@ -1,0 +1,24 @@
+{
+  kind: 'front',
+  initial: 0.6606088876724243,
+  minimum: 0.6605774164199829,
+  maxIntrusion: 0
+}
+{
+  kind: 'rear',
+  initial: 0.6606088876724243,
+  minimum: 0.6605774164199829,
+  maxIntrusion: 0
+}
+{
+  kind: 'side',
+  initial: 0.6606088876724243,
+  minimum: 0.6606088876724243,
+  maxIntrusion: 7.152557379708213e-9
+}
+{
+  kind: 'alternating',
+  initial: 0.6606088876724243,
+  minimum: 0.6590896844863892,
+  maxIntrusion: 7.152557379708213e-9
+}

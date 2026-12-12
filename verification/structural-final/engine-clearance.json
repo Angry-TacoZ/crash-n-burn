@@ -1,0 +1,119 @@
+[
+  {
+    "car": "kestrel",
+    "name": "moderate",
+    "speed": 10,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.2026843449473381,
+    "engineShift": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "car": "kestrel",
+    "name": "severe",
+    "speed": 30,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.21428257435560227,
+    "engineShift": [
+      0,
+      0,
+      -0.11370740340694799
+    ]
+  },
+  {
+    "car": "kestrel",
+    "name": "repeated",
+    "speed": 25,
+    "count": 4,
+    "inside": 0,
+    "clearance": 0.21900844037532807,
+    "engineShift": [
+      0,
+      0,
+      -0.2837942836222352
+    ]
+  },
+  {
+    "car": "vector",
+    "name": "moderate",
+    "speed": 10,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.26425651809200645,
+    "engineShift": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "car": "vector",
+    "name": "severe",
+    "speed": 30,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.2824991887807846,
+    "engineShift": [
+      0,
+      0,
+      -0.11370740340694799
+    ]
+  },
+  {
+    "car": "vector",
+    "name": "repeated",
+    "speed": 25,
+    "count": 4,
+    "inside": 0,
+    "clearance": 0.28302009984850884,
+    "engineShift": [
+      0,
+      0,
+      -0.2837942836222352
+    ]
+  },
+  {
+    "car": "hauler",
+    "name": "moderate",
+    "speed": 10,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.356614807844162,
+    "engineShift": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "car": "hauler",
+    "name": "severe",
+    "speed": 30,
+    "count": 1,
+    "inside": 0,
+    "clearance": 0.3799017018079759,
+    "engineShift": [
+      0,
+      0,
+      -0.11370740340694799
+    ]
+  },
+  {
+    "car": "hauler",
+    "name": "repeated",
+    "speed": 25,
+    "count": 4,
+    "inside": 0,
+    "clearance": 0.3746660149097444,
+    "engineShift": [
+      0,
+      0,
+      -0.2837942836222352
+    ]
+  }
+]

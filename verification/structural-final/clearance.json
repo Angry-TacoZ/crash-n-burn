@@ -1,0 +1,362 @@
+[
+  {
+    "car": "kestrel",
+    "speed": 0,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "kestrel",
+    "speed": 0,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "kestrel",
+    "speed": 8,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.38995301400350646,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "kestrel",
+    "speed": 8,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.38995301400350646,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "kestrel",
+    "speed": 18,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.3841380259819758,
+    "radiusScale": 0.7,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "kestrel",
+    "speed": 18,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.3841380259819758,
+    "radiusScale": 1,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "kestrel",
+    "speed": 30,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.38874516014384736,
+    "radiusScale": 0.7,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "kestrel",
+    "speed": 30,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.38874516014384736,
+    "radiusScale": 1,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "vector",
+    "speed": 0,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "vector",
+    "speed": 0,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "vector",
+    "speed": 8,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.3810631096440368,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "vector",
+    "speed": 8,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.3810631096440368,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "vector",
+    "speed": 18,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.3819790226108695,
+    "radiusScale": 0.7,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "vector",
+    "speed": 18,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.3819790226108695,
+    "radiusScale": 1,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "vector",
+    "speed": 30,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.37904811496596724,
+    "radiusScale": 0.7,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "vector",
+    "speed": 30,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.37904811496596724,
+    "radiusScale": 1,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "hauler",
+    "speed": 0,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "hauler",
+    "speed": 0,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.39,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "hauler",
+    "speed": 8,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.3696221077934978,
+    "radiusScale": 0.7,
+    "mount": 0
+  },
+  {
+    "car": "hauler",
+    "speed": 8,
+    "pressure": 1,
+    "contacts": 0,
+    "hubGap": 0.3696221077934978,
+    "radiusScale": 1,
+    "mount": 0
+  },
+  {
+    "car": "hauler",
+    "speed": 18,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.36678591630305535,
+    "radiusScale": 0.7,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "hauler",
+    "speed": 18,
+    "pressure": 1,
+    "contacts": 4,
+    "hubGap": 0.36678591630305535,
+    "radiusScale": 1,
+    "mount": 0.03398149200813791
+  },
+  {
+    "car": "hauler",
+    "speed": 30,
+    "pressure": 0,
+    "contacts": 0,
+    "hubGap": 0.3662975386518196,
+    "radiusScale": 0.7,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "hauler",
+    "speed": 30,
+    "pressure": 1,
+    "contacts": 1,
+    "hubGap": 0.3662975386518196,
+    "radiusScale": 1,
+    "mount": 0.19798905068373976
+  },
+  {
+    "car": "kestrel",
+    "side": -1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "kestrel",
+    "side": -1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "kestrel",
+    "side": -1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "kestrel",
+    "side": 1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "kestrel",
+    "side": 1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "kestrel",
+    "side": 1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": -1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": -1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": -1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": 1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": 1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "vector",
+    "side": 1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": -1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": -1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": -1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": 1,
+    "speed": 9,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": 1,
+    "speed": 18,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  },
+  {
+    "car": "hauler",
+    "side": 1,
+    "speed": 30,
+    "contacts": 0,
+    "supports": 72,
+    "skin": 84
+  }
+]

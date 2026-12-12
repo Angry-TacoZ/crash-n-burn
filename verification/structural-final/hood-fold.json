@@ -1,0 +1,44 @@
+[
+  {
+    "name": "kestrel",
+    "key": "hood",
+    "points": 170,
+    "maxError": 0.0009306323893253189,
+    "compression": 0.17020827953254025
+  },
+  {
+    "name": "kestrel",
+    "key": "tail",
+    "points": 223,
+    "maxError": 0.0010050652010473824,
+    "compression": 0.12503519006930966
+  },
+  {
+    "name": "vector",
+    "key": "hood",
+    "points": 170,
+    "maxError": 0.0009742776224428575,
+    "compression": 0.17020827953254025
+  },
+  {
+    "name": "vector",
+    "key": "tail",
+    "points": 223,
+    "maxError": 0.0010050652010473824,
+    "compression": 0.12503519006930966
+  },
+  {
+    "name": "hauler",
+    "key": "hood",
+    "points": 170,
+    "maxError": 0.0007445393359954955,
+    "compression": 0.17020827953254025
+  },
+  {
+    "name": "hauler",
+    "key": "tail",
+    "points": 236,
+    "maxError": 0.0006935539606811357,
+    "compression": 0.12503519006930966
+  }
+]
