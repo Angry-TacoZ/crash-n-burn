@@ -1,0 +1,10 @@
+{
+  "initial": 1.1077590584754944,
+  "cabinWidth": 1.087957113981247,
+  "roofVertices": 184,
+  "panels": 13,
+  "wheels": 4,
+  "dent": 0.6608182545751333,
+  "hoodOnDebris": true,
+  "colliderVertices": 477
+}

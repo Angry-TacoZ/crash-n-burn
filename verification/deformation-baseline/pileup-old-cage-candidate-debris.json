@@ -1,0 +1,57 @@
+{
+  "revision": "old-cage-candidate-debris",
+  "mode": "with-debris",
+  "dt": 0.016666666666666666,
+  "steps": 240,
+  "contacts": 15,
+  "cars": [
+    {
+      "model": "kestrel",
+      "peakShell": 1.1145029067993164,
+      "peakFrame": 0,
+      "minLateralGap": 1.0214033122174442,
+      "peakParts": 1,
+      "damage": 0.2066553306023515
+    },
+    {
+      "model": "vector",
+      "peakShell": 1.210914969444275,
+      "peakFrame": 0,
+      "minLateralGap": 1.0105364564806223,
+      "peakParts": 1,
+      "damage": 0.31352972321151906
+    },
+    {
+      "model": "hauler",
+      "peakShell": 0.8296234607696533,
+      "peakFrame": 0,
+      "minLateralGap": 1.0161614269018173,
+      "peakParts": 0,
+      "damage": 0.17128952538619516
+    },
+    {
+      "model": "kestrel",
+      "peakShell": 0.5613961219787598,
+      "peakFrame": 0,
+      "minLateralGap": 1.0264677908271551,
+      "peakParts": 0,
+      "damage": 0.1004963863274616
+    },
+    {
+      "model": "vector",
+      "peakShell": 0.3515141010284424,
+      "peakFrame": 0,
+      "minLateralGap": 1.037852929905057,
+      "peakParts": 0,
+      "damage": 0.05563761451957484
+    },
+    {
+      "model": "hauler",
+      "peakShell": 0.22702860832214355,
+      "peakFrame": 0,
+      "minLateralGap": 1.044520441442728,
+      "peakParts": 0,
+      "damage": 0.01955636096914081
+    }
+  ]
+}

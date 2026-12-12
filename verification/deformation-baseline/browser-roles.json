@@ -1,0 +1,565 @@
+{
+  "url": "http://127.0.0.1:5175",
+  "viewport": [
+    1280,
+    760
+  ],
+  "syntheticStandardGamepad": true,
+  "checks": {
+    "triggers": {
+      "startMph": 28.3,
+      "throttleMph": 39.9,
+      "brakeMph": 17.9
+    },
+    "rearViewButton11": [
+      true,
+      false,
+      "hood"
+    ],
+    "rearViewButton4": [
+      true,
+      false,
+      "hood"
+    ],
+    "keyboardImpact": {
+      "mode": "race",
+      "modal": "",
+      "track": "Bristol Motor Speedway",
+      "model": "Kestrel R",
+      "pad": "Synthetic standard Xbox mapping",
+      "input": {
+        "gas": 0,
+        "brake": 0,
+        "steer": 0,
+        "back": false
+      },
+      "coordinates": "x,z in metres; s is distance along circuit, d is positive right",
+      "phase": "green",
+      "time": 10.67,
+      "field": 43,
+      "opponents": 42,
+      "flags": [
+        "rolling",
+        "green"
+      ],
+      "classified": 0,
+      "camera": "chase",
+      "lookBack": false,
+      "debris": 0,
+      "player": {
+        "racingBack": false,
+        "lostParts": [],
+        "tires": [
+          {
+            "wear": 0.012602581785874097,
+            "pressure": 1,
+            "leak": 0,
+            "cut": false,
+            "skid": 1,
+            "grip": 0.9995189743846606,
+            "mount": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "wear": 0.00970295169775904,
+            "pressure": 1,
+            "leak": 0,
+            "cut": false,
+            "skid": 1,
+            "grip": 0.9996750363970758,
+            "mount": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "wear": 0.011885921070906273,
+            "pressure": 1,
+            "leak": 0,
+            "cut": false,
+            "skid": 1,
+            "grip": 0.9995594165493431,
+            "mount": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "wear": 0.009270785667580503,
+            "pressure": 1,
+            "leak": 0,
+            "cut": false,
+            "skid": 1,
+            "grip": 0.9996965034713295,
+            "mount": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "frameBend": 0,
+        "wheelAngle": 0,
+        "wheelSpin": -2.976276910786888,
+        "s": 175.41,
+        "d": -6.82,
+        "mph": 55.8,
+        "x": -46.54286575317383,
+        "z": -146.64256286621094,
+        "yaw": 0.6130376768177992,
+        "damage": 0.0940257807938538,
+        "maxDent": 0.47955137491226196,
+        "bodyMeshDent": 0.4341608314028349,
+        "position": 11,
+        "finish": 0,
+        "rejoins": 0
+      },
+      "neighbors": [
+        {
+          "number": 66,
+          "s": 182,
+          "d": 2
+        },
+        {
+          "number": 27,
+          "s": 175,
+          "d": -7
+        },
+        {
+          "number": 73,
+          "s": 175,
+          "d": 1
+        }
+      ]
+    },
+    "frameSample": {
+      "medianFrameMs": 16.699999999999818,
+      "p95FrameMs": 16.800000000000182,
+      "webgl": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "startingPhase": "green",
+      "endingPhase": "green",
+      "sampledFrames": 90
+    },
+    "ovalControllerFinish": {
+      "state": {
+        "mode": "race",
+        "modal": "results",
+        "track": "Bristol Motor Speedway",
+        "model": "Kestrel R",
+        "pad": "Synthetic standard Xbox mapping",
+        "input": {
+          "gas": 0.02935320571852748,
+          "brake": 0.04633058374386373,
+          "steer": -0.04087090689171931,
+          "back": false
+        },
+        "coordinates": "x,z in metres; s is distance along circuit, d is positive right",
+        "phase": "finished",
+        "time": 244.18,
+        "field": 43,
+        "opponents": 42,
+        "flags": [
+          "rolling",
+          "green",
+          "yellow",
+          "regroup",
+          "green",
+          "white",
+          "checkered",
+          "finished"
+        ],
+        "classified": 8,
+        "camera": "chase",
+        "lookBack": false,
+        "debris": 6,
+        "player": {
+          "racingBack": false,
+          "lostParts": [
+            "nose"
+          ],
+          "tires": [
+            {
+              "wear": 0.0953018569916584,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9899969840406064,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.08032385679393676,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9922599147008564,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.1034033623987827,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9886947307877694,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.08669442197736159,
+              "pressure": 0,
+              "leak": 0.03314026980114784,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.178437794526285,
+              "mount": [
+                -0.0009164926032745164,
+                0,
+                -0.004812305856357187
+              ]
+            }
+          ],
+          "frameBend": 0.035016801208257675,
+          "wheelAngle": 0.00742277910170554,
+          "wheelSpin": 1.0877874618014092,
+          "s": 4279.38,
+          "d": -1.34,
+          "mph": 46.8,
+          "x": 71.7947998046875,
+          "z": -39.38612365722656,
+          "yaw": 3.677920300550314,
+          "damage": 1,
+          "maxDent": 1.0350167751312256,
+          "bodyMeshDent": 0.890733726265504,
+          "position": 28,
+          "finish": 28,
+          "rejoins": 1
+        },
+        "neighbors": [
+          {
+            "number": 38,
+            "s": 4418,
+            "d": 0
+          },
+          {
+            "number": 27,
+            "s": 4279,
+            "d": -1
+          },
+          {
+            "number": 96,
+            "s": 4275,
+            "d": -2
+          }
+        ]
+      },
+      "trace": [
+        {
+          "i": 0,
+          "phase": "green",
+          "s": -10.37,
+          "mph": 27.1,
+          "damage": 0
+        },
+        {
+          "i": 100,
+          "phase": "green",
+          "s": 519.72,
+          "mph": 59.4,
+          "damage": 0
+        },
+        {
+          "i": 200,
+          "phase": "yellow",
+          "s": 1058.71,
+          "mph": 55.9,
+          "damage": 0
+        },
+        {
+          "i": 300,
+          "phase": "yellow",
+          "s": 1298.5,
+          "mph": 53.2,
+          "damage": 0.5787422015994571
+        },
+        {
+          "i": 400,
+          "phase": "yellow",
+          "s": 1745,
+          "mph": 29.4,
+          "damage": 0.6312842454805694
+        },
+        {
+          "i": 500,
+          "phase": "green",
+          "s": 1974.21,
+          "mph": 46.3,
+          "damage": 0.660687805466685
+        },
+        {
+          "i": 600,
+          "phase": "green",
+          "s": 2422.72,
+          "mph": 49.8,
+          "damage": 0.6679508472114941
+        },
+        {
+          "i": 700,
+          "phase": "green",
+          "s": 2847.24,
+          "mph": 37.9,
+          "damage": 0.8966087652203898
+        },
+        {
+          "i": 800,
+          "phase": "green",
+          "s": 3263.44,
+          "mph": 44.8,
+          "damage": 0.8966087652203898
+        },
+        {
+          "i": 900,
+          "phase": "green",
+          "s": 3677.84,
+          "mph": 44.1,
+          "damage": 0.8966087652203898
+        },
+        {
+          "i": 1000,
+          "phase": "green",
+          "s": 3781.98,
+          "mph": 0.3,
+          "damage": 1
+        },
+        {
+          "i": 1100,
+          "phase": "green",
+          "s": 3912.54,
+          "mph": 46.3,
+          "damage": 1
+        }
+      ]
+    },
+    "roadControllerFinish": {
+      "state": {
+        "mode": "race",
+        "modal": "results",
+        "track": "Kettle Ridge",
+        "model": "Vector RS",
+        "pad": "Synthetic standard Xbox mapping",
+        "input": {
+          "gas": 0.11909628380589125,
+          "brake": 0.0004618993881000222,
+          "steer": -0.025399955431636107,
+          "back": false
+        },
+        "coordinates": "x,z in metres; s is distance along circuit, d is positive right",
+        "phase": "finished",
+        "time": 204.92,
+        "field": 43,
+        "opponents": 42,
+        "flags": [
+          "rolling",
+          "green",
+          "yellow",
+          "white",
+          "regroup",
+          "green",
+          "checkered",
+          "finished"
+        ],
+        "classified": 8,
+        "camera": "chase",
+        "lookBack": false,
+        "debris": 9,
+        "player": {
+          "racingBack": false,
+          "lostParts": [],
+          "tires": [
+            {
+              "wear": 0.0916135983530681,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9905720161641961,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.08617718421964914,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9913986352137111,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.09540064318728089,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9899814269053567,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "wear": 0.08922320531835844,
+              "pressure": 1,
+              "leak": 0,
+              "cut": false,
+              "skid": 0,
+              "grip": 0.9909385927669471,
+              "mount": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "frameBend": 0,
+          "wheelAngle": 0.0035863596978200833,
+          "wheelSpin": 4.266729046171294,
+          "s": 3527.14,
+          "d": -1.48,
+          "mph": 57.8,
+          "x": 0.11523759365081787,
+          "z": -1.4831948280334473,
+          "yaw": -4.7195160274792025,
+          "damage": 0.2971344902086084,
+          "maxDent": 0.8283318281173706,
+          "bodyMeshDent": 0.645613958433364,
+          "position": 8,
+          "finish": 8,
+          "rejoins": 0
+        },
+        "neighbors": [
+          {
+            "number": 10,
+            "s": 3532,
+            "d": 4
+          },
+          {
+            "number": 64,
+            "s": 3527,
+            "d": -1
+          },
+          {
+            "number": 32,
+            "s": 3512,
+            "d": -2
+          }
+        ]
+      },
+      "trace": [
+        {
+          "i": 0,
+          "phase": "rolling",
+          "s": -78.87,
+          "mph": 29.1,
+          "damage": 0
+        },
+        {
+          "i": 100,
+          "phase": "green",
+          "s": 359.07,
+          "mph": 44.2,
+          "damage": 0.06522959558558727
+        },
+        {
+          "i": 200,
+          "phase": "yellow",
+          "s": 784.84,
+          "mph": 31.6,
+          "damage": 0.08900803635291876
+        },
+        {
+          "i": 300,
+          "phase": "yellow",
+          "s": 1197.42,
+          "mph": 47.2,
+          "damage": 0.08900803635291876
+        },
+        {
+          "i": 400,
+          "phase": "yellow",
+          "s": 1628.17,
+          "mph": 60.9,
+          "damage": 0.10949374456666582
+        },
+        {
+          "i": 500,
+          "phase": "yellow",
+          "s": 1966.1,
+          "mph": 29.4,
+          "damage": 0.10949374456666582
+        },
+        {
+          "i": 600,
+          "phase": "yellow",
+          "s": 2217.03,
+          "mph": 29.7,
+          "damage": 0.10949374456666582
+        },
+        {
+          "i": 700,
+          "phase": "green",
+          "s": 2166.37,
+          "mph": 45.8,
+          "damage": 0.17588591705583562
+        },
+        {
+          "i": 800,
+          "phase": "green",
+          "s": 2589.37,
+          "mph": 46.2,
+          "damage": 0.18921975359881824
+        },
+        {
+          "i": 900,
+          "phase": "green",
+          "s": 2989.69,
+          "mph": 41.2,
+          "damage": 0.2516420940560937
+        },
+        {
+          "i": 1000,
+          "phase": "green",
+          "s": 3403.93,
+          "mph": 57.9,
+          "damage": 0.2971344902086084
+        }
+      ]
+    }
+  },
+  "errors": []
+}

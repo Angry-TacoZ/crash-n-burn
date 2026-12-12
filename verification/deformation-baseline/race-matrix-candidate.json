@@ -1,0 +1,132 @@
+{
+  "revision": "working",
+  "dt": 0.016666666666666666,
+  "steps": 120,
+  "results": [
+    {
+      "name": "front-low",
+      "kind": "front",
+      "normal": 4,
+      "along": 0,
+      "contacts": 1,
+      "wallHits": 1,
+      "damage": 0.02913672172142493,
+      "peakShell": 0.25345611572265625,
+      "peakFrame": 0,
+      "minLateralGap": 1.042175304144621,
+      "lostParts": []
+    },
+    {
+      "name": "front-moderate",
+      "kind": "front",
+      "normal": 10,
+      "along": 0,
+      "contacts": 1,
+      "wallHits": 1,
+      "damage": 0.134750280659938,
+      "peakShell": 0.7634408473968506,
+      "peakFrame": 0,
+      "minLateralGap": 1.0101557709276676,
+      "lostParts": []
+    },
+    {
+      "name": "front-severe",
+      "kind": "front",
+      "normal": 30,
+      "along": 0,
+      "contacts": 1,
+      "wallHits": 1,
+      "damage": 0.3588,
+      "peakShell": 1.373654842376709,
+      "peakFrame": 0.23011739552021027,
+      "minLateralGap": 0.9841514080762863,
+      "lostParts": [
+        "nose",
+        "hood",
+        "tire2"
+      ]
+    },
+    {
+      "name": "rear-moderate",
+      "kind": "rear",
+      "normal": 12,
+      "along": 0,
+      "contacts": 2,
+      "wallHits": 2,
+      "damage": 0.1697663852795781,
+      "peakShell": 0.8897876739501953,
+      "peakFrame": 0,
+      "minLateralGap": 1.0045732595026493,
+      "lostParts": []
+    },
+    {
+      "name": "side-moderate",
+      "kind": "side",
+      "normal": 9,
+      "along": 0,
+      "contacts": 2,
+      "wallHits": 2,
+      "damage": 0.11229309175569939,
+      "peakShell": 0.5528498291969299,
+      "peakFrame": 0,
+      "minLateralGap": 0.6724984049797058,
+      "lostParts": []
+    },
+    {
+      "name": "front-corner",
+      "kind": "corner",
+      "normal": 18,
+      "along": 0,
+      "contacts": 1,
+      "wallHits": 1,
+      "damage": 0.266802396150142,
+      "peakShell": 1.2521790266036987,
+      "peakFrame": 0.04114299267530441,
+      "minLateralGap": 0.8267514854669571,
+      "lostParts": [
+        "nose"
+      ]
+    },
+    {
+      "name": "rear-corner",
+      "kind": "rear-corner",
+      "normal": 18,
+      "along": 0,
+      "contacts": 1,
+      "wallHits": 1,
+      "damage": 0.2666573625343543,
+      "peakShell": 1.2521077394485474,
+      "peakFrame": 0.041029684245586395,
+      "minLateralGap": 0.826625719666481,
+      "lostParts": [
+        "tail"
+      ]
+    },
+    {
+      "name": "wall-glance",
+      "kind": "side",
+      "normal": 2,
+      "along": 20,
+      "contacts": 3,
+      "wallHits": 3,
+      "damage": 0.061987112083821155,
+      "peakShell": 0.5000701546669006,
+      "peakFrame": 0,
+      "minLateralGap": 0.8120962083339691,
+      "lostParts": []
+    },
+    {
+      "name": "wall-scrape",
+      "kind": "side",
+      "normal": 3,
+      "along": 25,
+      "contacts": 2,
+      "wallHits": 2,
+      "damage": 0.016112928542904012,
+      "peakShell": 0.09599441289901733,
+      "peakFrame": 0,
+      "minLateralGap": 0.9876498058438301,
+      "lostParts": []
+    }
+  ]
+}

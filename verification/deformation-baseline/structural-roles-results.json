@@ -1,0 +1,26 @@
+[
+  {
+    "name": "kestrel",
+    "firstCount": 36,
+    "translationError": 3.576278687078549e-8,
+    "rigidError": 7.450580596923828e-9,
+    "glassAfterTranslation": true,
+    "glassAfterDistortion": false
+  },
+  {
+    "name": "vector",
+    "firstCount": 36,
+    "translationError": 3.576278687078549e-8,
+    "rigidError": 7.450580596923828e-9,
+    "glassAfterTranslation": true,
+    "glassAfterDistortion": false
+  },
+  {
+    "name": "hauler",
+    "firstCount": 36,
+    "translationError": 3.576278687078549e-8,
+    "rigidError": 7.450580596923828e-9,
+    "glassAfterTranslation": true,
+    "glassAfterDistortion": false
+  }
+]

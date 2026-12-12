@@ -2,10 +2,16 @@ import pitWalls from "./bristol-pit-walls.json" with { type: "json" };
 import RAPIER from "@dimforge/rapier3d-compat";
 import { clamp, wrap, angle, carspecs } from "./circuits.js";
 import { panelSpecs, stressPart, struckPanel, shedPanel } from "./panels.js";
-import { Cage, skinWeights } from "./softbody.js";
+import { Cage } from "./softbody.js";
 import { newTires, rollTire } from "./tires.js";
 
 import { DebrisContacts, drivingGroups } from "./debris.js";
+import { wheelMounts } from "./panel-deformation.js";
+export function updateTireMounts(c) {
+  const mounts = wheelMounts(c.cage.frameOffset);
+  c.tires.forEach((t, i) => { t.mount = mounts[i]; });
+}
+
 export const readyPhysics = RAPIER.init();
 export const DT = 1 / 60,
   FIELD = 43,
@@ -217,7 +223,7 @@ export class Race {
         pitch: 0,
         frontLoad: 0.51,
         surface: p,
-        cage: new Cage(),
+        cage: new Cage(spec.damage),
         lane: d,
         drivingLine: d,
         laneUntil: 0,
@@ -813,9 +819,19 @@ export class Race {
         ((cb?.x ?? point.x) - (ca?.x ?? point.x)) * n.x +
         ((cb?.z ?? point.z) - (ca?.z ?? point.z)) * n.z;
       const closing = Math.sign(towardB) * (normalSpeed(ca) - normalSpeed(cb));
-      if (closing < 0.7) return;
-      this.contacts++;
-      if (!ca || !cb) this.wallHits++;
+      // A loaded sliding contact can rub paint off below the dent threshold.
+      // Keep this independent of impact counters and structural cooldowns.
+      const tangent = (car) => car
+        ? (car.incoming.x + car.incomingYaw * (point.z - car.z)) * n.z -
+          (car.incoming.z - car.incomingYaw * (point.x - car.x)) * n.x
+        : 0;
+      const slip = Math.abs(tangent(ca) - tangent(cb));
+      const impact = closing >= 0.7;
+      if (!impact && (closing < -0.1 || slip < 1.5)) return;
+      if (impact) {
+        this.contacts++;
+        if (!ca || !cb) this.wallHits++;
+      }
       for (const c of [ca, cb]) {
         if (!c) continue;
         const dx = point.x - c.x,
@@ -824,6 +840,14 @@ export class Race {
           sn = Math.sin(c.yaw);
         const x = dx * cs - dz * sn,
           z = dx * sn + dz * cs;
+        const marks = (c.scuffs ??= []);
+        if (marks.length < 6 && !marks.some(m => Math.hypot(m.x-x, m.z-z) < .36)) {
+          const side = Math.abs(n.x * cs - n.z * sn) > Math.abs(n.x * sn + n.z * cs);
+          marks.push({x, z, side, width: .45 + Math.min(.65, slip * .04),
+            strength: Math.min(1, .48 + closing * .11 + slip * .025),
+            missing: new Set(c.lostParts)});
+        }
+        if (!impact) continue;
         const sign = dx * n.x + dz * n.z >= 0 ? -1 : 1;
         const key = struckPanel(x, z);
         if (this.time - (c.hitTimes?.[key] ?? -5) < 0.18) continue;
@@ -845,12 +869,7 @@ export class Race {
           key.startsWith("door") ? 1.35 : 1.5,
         );
         if (previousFrame !== c.cage.frameRevision) {
-          c.tires.forEach((t, i) => {
-            t.mount.fill(0);
-            for (const [n, w] of skinWeights(...panelSpecs["wheel" + i].center))
-              for (let axis = 0; axis < 3; axis++)
-                t.mount[axis] += w * c.cage.frameOffset[n + axis];
-          });
+          updateTireMounts(c);
         }
         const parts = [key];
         if (key === "nose") parts.push("hood");
